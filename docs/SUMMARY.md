@@ -12,6 +12,5 @@ The documentation set is:
 - [ARCHITECTURE.md](ARCHITECTURE.md) — application flow, service boundaries, and `InvoiceData`.
 - [DECISIONS.md](DECISIONS.md) — accepted architecture and calculation decisions.
 - [INVOICE-TEMPLATE-ANALYSIS.md](INVOICE-TEMPLATE-ANALYSIS.md) — sole retained layout and content-structure specification for invoice reproduction.
-- [ARCHITECTURE-PROPOSAL.md](ARCHITECTURE-PROPOSAL.md) — superseded proposal pointing to the current specifications.
 
 The proof of concept does not implement the final invoice workflow. Current business requirements specify no minimum hours or maximum hourly rate; those limits remain intentionally unconstrained.
