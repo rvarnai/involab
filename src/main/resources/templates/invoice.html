@@ -6,14 +6,14 @@
     <style>
         @page {
             size: A4 portrait;
-            margin: 25mm 30mm 14mm 25mm;
+            margin: 21mm 30mm 10mm 24mm;
         }
 
         body {
             color: #000000;
             font-family: "Noto Sans", sans-serif;
-            font-size: 9.5pt;
-            line-height: 1.25;
+            font-size: 9pt;
+            line-height: 1.4;
         }
 
         table {
@@ -31,18 +31,24 @@
         }
 
         .header-right {
+            position: absolute;
+            top: 52mm;
+            right: 0;
             width: 42%;
             text-align: right;
-            padding-top: 28mm;
         }
 
         .company-name {
-            margin-bottom: 13mm;
+            margin-bottom: 6mm;
         }
 
         .recipient-label {
             font-weight: bold;
-            margin: 8mm 0 2mm;
+            margin: 5mm 0 0;
+        }
+
+        .recipient-address {
+            line-height: 1.67;
         }
 
         .recipient-address p,
@@ -51,52 +57,68 @@
             margin: 0;
         }
 
+        .header-right .invoice-label {
+            margin-top: 8mm;
+        }
+
+        .header-right .invoice-value,
+        .header-right .recipient-uid-label,
+        .header-right .recipient-uid-value {
+            margin-top: 1.2mm;
+        }
+
         h1 {
             font-size: 22pt;
             line-height: 1.1;
             font-weight: 400;
-            margin: 14mm 0 9mm 13mm;
+            margin: 12.5mm 0 17.6mm 13mm;
         }
 
         .intro p {
-            margin: 0 0 2mm;
+            margin: 0 0 3.2mm;
         }
 
         .description {
+            font-size: 9pt;
             font-weight: bold;
             margin-top: 2mm !important;
+            margin-bottom: 2.5mm !important;
         }
 
         .service-period {
-            margin-top: 5mm !important;
+            margin-top: 4.4mm !important;
         }
 
         .amount-table {
-            margin: 20mm auto 0;
-            width: 82%;
+            margin: 9.55mm 0 0 29.5%;
+            width: 59%;
+            line-height: 1.4;
         }
 
         .amount-table td {
-            padding: 1.3mm 0;
+            padding: 0;
         }
 
         .item-index {
-            width: 8%;
+            width: 14.2%;
+            padding-left: 18pt !important;
+            vertical-align: top;
         }
 
         .item-description {
-            width: 57%;
+            width: 50%;
         }
 
         .amount {
             width: 35%;
             text-align: right;
             white-space: nowrap;
+            vertical-align: bottom;
         }
 
-        .vat-row td,
-        .gross-row td {
-            padding-top: 3mm;
+        .vat-row td:first-child,
+        .gross-row td:first-child {
+            text-align: left;
         }
 
         .gross-row {
@@ -104,29 +126,69 @@
         }
 
         .payment {
-            margin-top: 17mm;
-            text-align: center;
+            margin-top: 5.5mm;
+            text-align: left;
         }
 
         .payment p {
-            margin: 1.5mm 0;
+            margin: 0;
+        }
+
+        .payment-details {
+            width: 62%;
+            margin: 5.3mm 0 0 29.5%;
+            line-height: 1.4;
+        }
+
+        .payment-details td {
+            width: 43%;
+            padding: 0 0 5mm;
+            white-space: nowrap;
+        }
+
+        .payment-details td + td {
+            width: 57%;
+        }
+
+        .payment-details tr:last-child td {
+            padding-bottom: 5mm;
         }
 
         .thanks {
-            margin-top: 8mm !important;
+            margin-top: 0 !important;
         }
 
         .footer {
             position: fixed;
-            bottom: 2mm;
+            bottom: -2mm;
             left: 0;
             width: 100%;
-            font-size: 8pt;
+            font-size: 8.5pt;
+            line-height: 1.35;
         }
 
         .footer td {
-            width: 25%;
+            padding: 0;
             white-space: nowrap;
+        }
+
+        .footer .footer-main { width: 63%; }
+        .footer .footer-label { width: 14%; }
+        .footer .footer-email { width: 23%; }
+
+        .footer-name {
+            position: relative;
+            top: -6pt;
+        }
+
+        .footer-contact-item {
+            position: relative;
+            top: -0.5pt;
+        }
+
+        .footer-uid {
+            position: relative;
+            top: -4pt;
         }
     </style>
 </head>
@@ -147,51 +209,72 @@
                 <p th:text="${recipient.attentionLine}">Example Contact</p>
             </div>
         </td>
-        <td class="header-right">
-            <p><span th:text="${issuerCity}">Example City</span>, am <span th:text="${invoiceDate}">30.11.2026</span></p>
-            <p>Rechnungsnummer: <span th:text="${invoiceNumber}">20260011</span></p>
-            <p>Kunden UID Nummer: <span th:text="${recipient.vatNumber}">EXAMPLE-RECIPIENT-VAT</span></p>
-        </td>
+        <td></td>
     </tr>
 </table>
+
+<div class="header-right">
+    <p><span th:text="${issuerCity}">Example City</span>, am <span th:text="${invoiceDate}">30.11.2026</span></p>
+    <p class="invoice-label">Rechnungsnummer</p>
+    <p class="invoice-value" th:text="${invoiceNumber}">20260011</p>
+    <p class="recipient-uid-label">Kunden UID Nummer</p>
+    <p class="recipient-uid-value" th:text="${recipient.vatNumber}">EXAMPLE-RECIPIENT-VAT</p>
+</div>
 
 <h1>Rechnung</h1>
 
 <section class="intro">
     <p>Für</p>
-    <p class="description"><span th:text="${sequenceNumber}">11</span>. Teilzahlung für Projektwerkleistungen gemäß <span th:text="${contract.description}">Synthetic project services</span> <span th:text="${contract.number}">SYNTH-42</span> vom <span th:text="${contractDate}">15.01.2025</span></p>
+    <p class="description"><span th:text="${sequenceNumber}">11</span>. Teilzahlung für Projektwerkleistungen gemäß <span th:text="${contract.description}">Synthetic project services</span> <span th:text="${contract.number}">SYNTH-42</span><br />vom <span th:text="${contractDate}">15.01.2025</span></p>
     <p class="service-period">Leistungszeitraum: <span th:text="${servicePeriod}">11/2026</span></p>
 </section>
 
 <table class="amount-table">
     <tr>
-        <td class="item-index" rowspan="3">1.</td>
-        <td class="item-description">Teilzahlung<br />Projektwerklohn</td>
+        <td class="item-index" rowspan="2">1.</td>
+        <td class="item-description">Teilzahlung</td>
+        <td class="amount"></td>
+    </tr>
+    <tr>
+        <td class="item-description">Projektwerklohn</td>
         <td class="amount" th:text="${netAmount}">11.426,80 €</td>
     </tr>
     <tr class="vat-row">
-        <td th:text="|Zzgl. ${vatRate} Ust.|">Zzgl. 20 % Ust.</td>
+        <td colspan="2" th:text="|Zzgl. ${vatRate} Ust.|">Zzgl. 20 % Ust.</td>
         <td class="amount" th:text="${vatAmount}">2.285,36 €</td>
     </tr>
     <tr class="gross-row">
-        <td>Gesamt:</td>
+        <td colspan="2">Gesamt:</td>
         <td class="amount" th:text="${grossAmount}">13.712,16 €</td>
     </tr>
 </table>
 
 <section class="payment">
     <p>Zahlbar gem. Vereinbarung auf unser Konto bei der</p>
-    <p><span th:text="${payment.bankName}">Example Bank</span> · <span th:text="${payment.accountHolder}">Example Holder</span></p>
-    <p><span th:text="${payment.iban}">TEST-IBAN</span> · <span th:text="${payment.bic}">TESTBIC</span></p>
-    <p class="thanks">Vielen Dank für die gute Zusammenarbeit.</p>
+    <table class="payment-details">
+        <tr>
+            <td><span>Bankname: </span><span th:text="${payment.bankName}">Example Bank</span></td>
+            <td><span>Lautend auf: </span><span th:text="${payment.accountHolder}">Example Holder</span></td>
+        </tr>
+        <tr>
+            <td><span>IBAN: </span><span th:text="${payment.iban}">TEST-IBAN</span></td>
+            <td><span>BIC: </span><span th:text="${payment.bic}">TESTBIC</span></td>
+        </tr>
+    </table>
+    <p class="thanks">Wir bedanken uns für Ihren Auftrag!</p>
 </section>
 
 <table class="footer">
     <tr>
-        <td th:text="${company.name}">Example Company</td>
-        <td th:text="${company.phone}">00000000</td>
-        <td th:text="${company.vatNumber}">EXAMPLE-VAT</td>
-        <td th:text="${company.email}">company@example.invalid</td>
+        <td colspan="3"><span class="footer-name" th:text="${company.name}">Example Company</span></td>
+    </tr>
+    <tr>
+        <td class="footer-main"><span class="footer-contact-item">Tel.: <span th:text="${company.phone}">00000000</span></span></td>
+        <td class="footer-label"><span class="footer-contact-item">Mail:</span></td>
+        <td class="footer-email"><span class="footer-contact-item" th:text="${company.email}">company@example.invalid</span></td>
+    </tr>
+    <tr>
+        <td colspan="3"><span class="footer-uid">UID Nr.: <span th:text="${company.vatNumber}">EXAMPLE-VAT</span></span></td>
     </tr>
 </table>
 </body>
