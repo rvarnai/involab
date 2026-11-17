@@ -22,4 +22,4 @@ There is no Git history to establish a commit message convention. Use concise im
 
 ## Security & Configuration
 
-Keep actual issuer, recipient, and payment details in an external local YAML file outside version control. Never commit that file or real configuration values. Document how to create and load the local file without putting sensitive values in tracked examples. Do not log banking or personal configuration unnecessarily.
+Keep all personal and business configuration in `~/.config/invoice-generator/application-local.yml`, loaded with Spring Boot's `local` profile and external configuration support under the `invoice-generator` prefix. Protect it with mode 600 and ensure local YAML files are ignored by Git. Never commit the file or actual configuration values. Document setup with placeholders only. Do not log banking or personal configuration unnecessarily.

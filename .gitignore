@@ -1,4 +1,4 @@
 /target/
 .idea
-application-local.yml
+**/application-local.yml
 *.local.yml

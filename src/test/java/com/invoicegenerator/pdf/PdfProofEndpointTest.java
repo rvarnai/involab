@@ -19,8 +19,35 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.test.context.ActiveProfiles;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@ActiveProfiles("local")
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
+        "invoice-generator.company.name=Example Company",
+        "invoice-generator.company.address.street=Example Street 1",
+        "invoice-generator.company.address.postal-code=1010",
+        "invoice-generator.company.address.city=Example City",
+        "invoice-generator.company.address.country=Austria",
+        "invoice-generator.company.phone=+43000000000",
+        "invoice-generator.company.email=company@example.invalid",
+        "invoice-generator.company.vat-number=ATU00000000",
+        "invoice-generator.recipient.name=Example Recipient",
+        "invoice-generator.recipient.address.street=Recipient Street 2",
+        "invoice-generator.recipient.address.postal-code=1020",
+        "invoice-generator.recipient.address.city=Example City",
+        "invoice-generator.recipient.address.country=Austria",
+        "invoice-generator.recipient.attention-line=Example Contact",
+        "invoice-generator.recipient.vat-number=ATU00000001",
+        "invoice-generator.payment.bank-name=Example Bank",
+        "invoice-generator.payment.account-holder=Example Holder",
+        "invoice-generator.payment.iban=TEST-IBAN",
+        "invoice-generator.payment.bic=TESTBIC",
+        "invoice-generator.contract.description=Example service description",
+        "invoice-generator.contract.date=2025-01-15",
+        "invoice-generator.defaults.hourly-rate=80.00",
+        "invoice-generator.defaults.vat-rate=0.20",
+        "invoice-generator.defaults.currency=EUR"
+})
 class PdfProofEndpointTest {
 
     @LocalServerPort
