@@ -38,6 +38,7 @@ class InvoiceGeneratorPropertiesTest {
             assertThat(properties.payment().iban()).isEqualTo("TEST-IBAN");
             assertThat(properties.payment().bic()).isEqualTo("TESTBIC");
             assertThat(properties.contract().date().toString()).isEqualTo("2025-01-15");
+            assertThat(properties.contract().number()).isEqualTo("SYNTH-42");
             assertThat(properties.defaults().hourlyRate()).isEqualByComparingTo("80.00");
             assertThat(properties.defaults().vatRate()).isEqualByComparingTo("0.20");
             assertThat(properties.defaults().currency()).isEqualTo("EUR");
@@ -154,6 +155,7 @@ class InvoiceGeneratorPropertiesTest {
                     bic: TESTBIC
                   contract:
                     description: Example service description
+                    number: SYNTH-42
                     date: 2025-01-15
                   defaults:
                     hourly-rate: 80.00
@@ -185,6 +187,7 @@ class InvoiceGeneratorPropertiesTest {
                 "invoice-generator.payment.iban=TEST-IBAN",
                 "invoice-generator.payment.bic=TESTBIC",
                 "invoice-generator.contract.description=Example service description",
+                "invoice-generator.contract.number=SYNTH-42",
                 "invoice-generator.contract.date=2025-01-15",
                 "invoice-generator.defaults.hourly-rate=80.00",
                 "invoice-generator.defaults.vat-rate=0.20",

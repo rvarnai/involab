@@ -20,7 +20,7 @@ At upper right, around y=206–302 pt, are the location/date line (`Wien, am [da
 
 ### Description and service period
 
-After the label `Für`, the bold description begins with the selected-month sequence, followed by configurable contract description text. A separate contract-date line follows. The sequence is unpadded: January–September `1`–`9`, October–December `10`–`12`. Render the description as `[sequence]. {configured contract description}` and retain the configured contract-date line. The service-period line is labeled `Leistungszeitraum:` and displays `MM/yyyy`.
+After the label `Für`, the bold description begins with the selected-month sequence and the fixed phrase `Teilzahlung für Projektwerkleistungen gemäß`, followed by configured contract description and contract number separated by a space, then `vom` and the configured contract date. The sequence is unpadded: January–September `1`–`9`, October–December `10`–`12`. The service-period line is labeled `Leistungszeitraum:` and displays `MM/yyyy`.
 
 ### Line item, VAT, and totals
 
@@ -47,7 +47,7 @@ No logo, raster image, illustration, signature, stamp, icon, decorative line, or
 | Issuer name, structured address, phone, email, and VAT number | Static configuration | Required YAML-backed values in the external local file; render in the same header/footer positions. Keep country in configuration but do not display a country line. |
 | Recipient name, structured address, attention line, and VAT number | Static configuration | Required YAML-backed values in the external local file; render in recipient/header positions. Keep country in configuration but do not display a country line. |
 | Bank name, account holder, IBAN, BIC | Static configuration | Required YAML-backed payment values in the external local file. |
-| Contract description and date | Static configuration | Required, configurable YAML values stored only in the external local configuration; confidential values are omitted from this repository. |
+| Contract description, number, and date | Static configuration | Required, configurable YAML values stored only in the external local configuration; confidential values are omitted from this repository. |
 | Labels, `Rechnung`, payment sentence, thank-you text, and amount labels | Static template text | German fixed text matching the reference. Retain amount-block item index `1`. |
 | Year and month | Dynamic user inputs | Defaults are current year/month; used to derive the invoice fields below. |
 | Invoice number | Dynamic, backend-derived | `YYYY00MM`; for September 2026 it is `20260009`. Centralize in `InvoiceCalculationService` and pass through `InvoiceData`. |

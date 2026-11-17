@@ -1,0 +1,226 @@
+:root {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #17212b;
+  background: #f5f6f8;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+}
+
+.app-shell {
+  width: min(100% - 2rem, 56rem);
+  margin: 3rem auto;
+}
+
+.panel {
+  padding: clamp(1.5rem, 5vw, 3rem);
+  border: 1px solid #e0e5eb;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 1.25rem 3rem rgb(23 33 43 / 7%);
+}
+
+.eyebrow {
+  margin: 0 0 0.5rem;
+  color: #52677c;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(1.8rem, 4vw, 2.5rem);
+}
+
+.invoice-form {
+  margin-top: 2rem;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+}
+
+.form-grid-period {
+  max-width: 28rem;
+  margin-top: 2rem;
+}
+
+.field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.field label {
+  font-size: 0.92rem;
+  font-weight: 650;
+}
+
+.field input,
+.field select {
+  width: 100%;
+  min-height: 2.9rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid #b8c3cf;
+  border-radius: 0.55rem;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+}
+
+.field input:focus-visible,
+.field select:focus-visible {
+  outline: 3px solid #a9caff;
+  outline-offset: 1px;
+  border-color: #255ea8;
+}
+
+.field input[aria-invalid="true"] {
+  border-color: #a32626;
+}
+
+.field-hint,
+.field-error {
+  color: #52677c;
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.field-error,
+.page-error {
+  color: #a32626;
+}
+
+.tax-hint {
+  margin: 1.5rem 0 0;
+  color: #52677c;
+  font-size: 0.9rem;
+}
+
+.primary-button {
+  min-height: 2.9rem;
+  margin-top: 1.5rem;
+  padding: 0.7rem 1.1rem;
+  border: 0;
+  border-radius: 0.55rem;
+  background: #174f8a;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.primary-button:hover:not(:disabled) {
+  background: #103d6c;
+}
+
+.primary-button:focus-visible {
+  outline: 3px solid #a9caff;
+  outline-offset: 2px;
+}
+
+.primary-button:disabled {
+  background: #8192a4;
+  cursor: not-allowed;
+}
+
+.preview {
+  margin-top: 2.5rem;
+  padding-top: 1.75rem;
+  border-top: 1px solid #e0e5eb;
+}
+
+.preview-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.preview-heading .eyebrow {
+  margin-bottom: 0.35rem;
+}
+
+.preview h2 {
+  margin: 0;
+  font-size: 1.35rem;
+}
+
+.preview-status {
+  color: #52677c;
+  font-size: 0.85rem;
+}
+
+.invoice-meta,
+.invoice-totals {
+  margin: 1.25rem 0 0;
+}
+
+.invoice-meta > div,
+.invoice-totals > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid #edf0f3;
+}
+
+.invoice-meta dt,
+.invoice-totals dt {
+  color: #52677c;
+}
+
+.invoice-meta dd,
+.invoice-totals dd {
+  margin: 0;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.invoice-totals {
+  margin-top: 1.25rem;
+}
+
+.gross-total {
+  font-weight: 750;
+}
+
+.gross-total dt {
+  color: #17212b !important;
+}
+
+@media (max-width: 38rem) {
+  .app-shell {
+    width: min(100% - 1rem, 56rem);
+    margin: 0.5rem auto;
+  }
+
+  .panel {
+    border-radius: 0.75rem;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+}
+
+.intro {
+  margin-bottom: 0;
+  color: #52677c;
+}

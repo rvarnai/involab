@@ -40,10 +40,9 @@ public class InvoicePdfRenderer {
         context.setVariable("invoiceNumber", invoice.invoiceNumber());
         context.setVariable("invoiceDate", DATE_FORMAT.format(invoice.invoiceDate()));
         context.setVariable("issuerCity", properties.company().address().city());
-        context.setVariable("description", "%d. %s vom %s".formatted(
-                invoice.sequenceNumber(),
-                properties.contract().description(),
-                DATE_FORMAT.format(properties.contract().date())));
+        context.setVariable("sequenceNumber", invoice.sequenceNumber());
+        context.setVariable("contract", properties.contract());
+        context.setVariable("contractDate", DATE_FORMAT.format(properties.contract().date()));
         context.setVariable("servicePeriod", SERVICE_PERIOD_FORMAT.format(invoice.servicePeriod()));
         context.setVariable("currency", properties.defaults().currency());
         context.setVariable("netAmount", formatAmount(invoice.netAmount()));

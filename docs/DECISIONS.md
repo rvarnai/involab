@@ -2,7 +2,7 @@
 
 ## Local application scope
 
-Use Java 25, Spring Boot, Maven, Thymeleaf, and OpenHTMLtoPDF in one local process bound to `127.0.0.1`. The invoice-generation API is implemented in Milestone 4. React + TypeScript remains deferred; no database, cloud hosting, authentication, or invoice history is required.
+Use Java 25, Spring Boot, Maven, React, TypeScript, Vite, npm, Thymeleaf, and OpenHTMLtoPDF in one local process bound to `127.0.0.1`. Vite proxies to Spring Boot during development; Maven packages the production frontend assets into the executable JAR. No database, cloud hosting, authentication, or invoice history is required.
 
 ## API contract
 
@@ -12,14 +12,16 @@ Replace the proof endpoint with `POST /api/invoices/pdf`, accepting JSON fields 
 
 Keep `InvoiceCalculationService` framework-independent and unchanged. It is the sole owner of derived invoice values and produces one immutable `InvoiceData`. Invoice number is `YYYY00MM`; sequence is month 1–12 without padding; date is `YearMonth` month-end retained as `LocalDate`; service period is `MM/yyyy`. Net is hours × rate rounded to scale 2 with `HALF_UP`; VAT is based on rounded net and rounded likewise; gross is rounded net plus rounded VAT. Keep hours and rate out of the PDF.
 
+The defaults API exposes only hourly rate, VAT rate, and currency. The preview API and PDF service must use one shared Spring calculation coordinator that delegates to `InvoiceCalculationService`. React may validate and format but never calculate amounts, VAT, gross totals, invoice numbers, or invoice dates.
+
 ## Configuration and filename
 
 Bind external settings using `@ConfigurationProperties(prefix = "invoice-generator")` with nested Jakarta validation. Keep real issuer, recipient, payment, and contract values only in `~/.config/invoice-generator/application-local.yml`, loaded with Spring's `local` profile and external config support; protect it with mode 600. Tracked examples/tests must be synthetic. Recipient `short-name` is a separate required setting, never derived from the legal name, and accepts only Unicode letters and digits. Filename format is `{short-name}_YYYY_MM.pdf`; e.g. `ExampleCo_2026_11.pdf`. Reject invalid names; do not sanitize or silently alter them.
 
 ## PDF rendering
 
-Use `InvoiceData` as the sole source for calculated values and `InvoiceGeneratorProperties` for static configuration. Thymeleaf renders the German fixed template; OpenHTMLtoPDF generates A4 portrait PDF. Register bundled Noto Sans regular and bold fonts explicitly, with no network or OS-font dependencies. Follow `INVOICE-TEMPLATE-ANALYSIS.md`; retain item index 1, omit the address country line, format dates `dd.MM.yyyy` and period `MM/yyyy`, and use German monetary/percentage formatting. The analysis is the only retained reference because the original invoice was deleted.
+Use `InvoiceData` as the sole source for calculated values and `InvoiceGeneratorProperties` for static configuration. Thymeleaf renders the German fixed template; the description is `{sequence}. Teilzahlung für Projektwerkleistungen gemäß {contract.description} {contract.number} vom {contract.date}`. OpenHTMLtoPDF generates A4 portrait PDF. Register bundled Noto Sans regular and bold fonts explicitly, with no network or OS-font dependencies. Follow `INVOICE-TEMPLATE-ANALYSIS.md`; retain item index 1, omit the address country line, format dates `dd.MM.yyyy` and period `MM/yyyy`, and use German monetary/percentage formatting. The analysis is the only retained reference because the original invoice was deleted.
 
 ## Defaults and validation
 
-Defaults are EUR 80.00 hourly rate, EUR currency, and 20% VAT. Validate required structured addresses and payment values, nonblank IBAN/BIC, valid contract date, positive hourly rate with maximum two decimals, VAT greater than zero and no greater than 1, and EUR currency. Hours have a maximum of 184 and no minimum beyond zero; do not invent an hourly-rate maximum.
+Defaults are EUR 80.00 hourly rate, EUR currency, and 20% VAT. Validate required structured addresses and payment values, nonblank IBAN/BIC, nonblank contract description/number, valid contract date, positive hourly rate with maximum two decimals, VAT greater than zero and no greater than 1, and EUR currency. Hours have a maximum of 184 and no minimum beyond zero; do not invent an hourly-rate maximum.

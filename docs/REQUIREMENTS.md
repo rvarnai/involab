@@ -2,19 +2,21 @@
 
 ## Scope and Runtime
 
-Generate one German PDF invoice from a fixed template. The application runs only on the local computer, binds to `127.0.0.1`, and uses Java 25, Spring Boot, Maven, Thymeleaf, OpenHTMLtoPDF, and bundled Noto Sans fonts. React + TypeScript remains a future UI preference; this milestone has no frontend. Do not add a database, cloud hosting, authentication, or invoice history.
+Generate one German PDF invoice from a fixed template. The application runs only on the local computer, binds to `127.0.0.1`, and uses Java 25, Spring Boot, Maven, React, TypeScript, Vite, npm, Thymeleaf, OpenHTMLtoPDF, and bundled Noto Sans fonts. The production frontend is packaged in the Spring Boot executable JAR. Do not add a database, cloud hosting, authentication, or invoice history.
 
 ## API and Inputs
 
 `POST /api/invoices/pdf` accepts `application/json` and returns an `application/pdf` attachment. The JSON fields are integer `year` (required, 2025–2050), integer `month` (required, 1–12), decimal `hours` (required, 0–184 inclusive, at most two decimal places), and optional decimal `hourlyRate` (minimum EUR 0.01, at most two decimal places). Omitted or null rate uses the configured default. The VAT rate is always configured. Malformed, empty, incomplete, invalid, or unexpected request data returns HTTP 400 with `application/problem+json`; unexpected generation failures return a generic HTTP 500 problem response.
 
-The UI or caller may provide only the inputs above. Issuer, recipient and payment details, invoice number, sequence, dates, description, and totals are configuration or backend-derived values, never client-controlled fields. Hours and hourly rate are not displayed in the PDF.
+`GET /api/invoices/defaults` returns only the configured hourly rate, VAT rate, and currency. `POST /api/invoices/preview` accepts the same input and validation as the PDF endpoint and returns backend-derived invoice metadata and net/VAT/gross totals. Decimal values are returned as strings. Neither endpoint may expose issuer, recipient, contract, payment, or banking configuration. Preview and PDF generation use the same calculation coordinator and existing `InvoiceCalculationService`.
+
+The React UI may validate inputs and format server-provided values but must not calculate amounts, VAT, gross totals, invoice number, or invoice date. Issuer, recipient and payment details, invoice number, sequence, dates, description, and totals are configuration or backend-derived values, never client-controlled fields. Hours and hourly rate are not displayed in the PDF.
 
 ## Invoice Rules
 
 - Invoice number: `YYYY00MM`; September 2026 is `20260009`.
 - Sequence number: month as an integer from 1–12 with no leading zero.
-- Description: `{sequence}. {configured contract description} vom {configured contract date}`.
+- Description: `{sequence}. Teilzahlung für Projektwerkleistungen gemäß {configured contract description} {configured contract number} vom {configured contract date}`. Contract description, number, and date are mandatory external configuration.
 - Invoice date: last day of month from backend `YearMonth`, retained as `LocalDate`, displayed `dd.MM.yyyy`.
 - Service period: `MM/yyyy`.
 - Net = hours × effective hourly rate, rounded to scale 2 using `HALF_UP`.
@@ -30,9 +32,13 @@ Use the explicitly configured `invoice-generator.recipient.short-name`, never th
 
 ## Configuration and Security
 
-Bind required YAML properties under `invoice-generator` using `@ConfigurationProperties` and nested Jakarta validation. Groups are issuer, recipient (including short name), payment, contract, and defaults. Require complete structured addresses, mandatory contact/payment fields, non-blank IBAN and BIC, valid contract date, positive default hourly rate with no more than two decimal places, VAT greater than zero and at most 1, and currency EUR. The documented defaults are EUR 80.00, EUR currency, and 20% VAT.
+Bind required YAML properties under `invoice-generator` using `@ConfigurationProperties` and nested Jakarta validation. Groups are issuer, recipient (including short name), payment, contract (description, number, and date), and defaults. Require complete structured addresses, mandatory contact/payment fields, non-blank IBAN and BIC, non-blank contract description and number, valid contract date, positive default hourly rate with no more than two decimal places, VAT greater than zero and at most 1, and currency EUR. The documented defaults are EUR 80.00, EUR currency, and 20% VAT.
 
 Keep actual personal and business information only in `~/.config/invoice-generator/application-local.yml`, outside version control, with mode `600`. Use the `local` profile and Spring Boot external configuration (`SPRING_CONFIG_ADDITIONAL_LOCATION="file:$HOME/.config/invoice-generator/"`). Required settings must fail validation at startup. Use synthetic values only in source, tests, tracked configuration, and documentation examples. Do not expose configuration or internal exceptions in API errors.
+
+## Frontend
+
+During development, run Vite on `127.0.0.1:5173` with `/api` proxied to Spring Boot on `127.0.0.1:8080`. Maven runs npm install/build/test steps and copies the Vite output into the executable JAR. The packaged application serves both UI and API from one Spring Boot process on `127.0.0.1:8080`.
 
 ## PDF Template
 

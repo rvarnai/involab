@@ -1,11 +1,12 @@
 # Invoice Generator
 
-A local Java 25/Spring Boot application that produces a German A4 invoice PDF. It uses the existing calculation engine, Thymeleaf, OpenHTMLtoPDF, and bundled Noto Sans fonts. The application binds only to `127.0.0.1`; there is no database, authentication, cloud service, invoice history, or React frontend in this milestone.
+A local Java 25/Spring Boot application that produces a German A4 invoice PDF. It uses a React + TypeScript frontend, the existing Java calculation engine, Thymeleaf, OpenHTMLtoPDF, and bundled Noto Sans fonts. The packaged application binds only to `127.0.0.1`; there is no database, authentication, cloud service, or invoice history.
 
 ## Requirements
 
 - JDK 25
 - Maven 3.9 or newer
+- Node.js `26.13.1` and npm `11.20.0` (see `frontend/.nvmrc`)
 - Local business configuration at `~/.config/invoice-generator/application-local.yml`
 
 ## Configure and run
@@ -47,6 +48,7 @@ invoice-generator:
     bic: TESTBIC
   contract:
     description: Synthetic project services
+    number: SYNTH-42
     date: 2025-01-15
   defaults:
     hourly-rate: 80.00
@@ -63,6 +65,26 @@ mvn spring-boot:run
 ```
 
 For IntelliJ IDEA, create a Spring Boot run configuration for the application main class, set active profile `local`, and add `SPRING_CONFIG_ADDITIONAL_LOCATION=file:$HOME/.config/invoice-generator/` to its environment variables. Keep the configuration file outside the project.
+
+## Frontend development
+
+Install the locked frontend dependencies and run Vite:
+
+```bash
+cd frontend
+npm ci
+npm run dev
+```
+
+In a second terminal, start Spring Boot with the local configuration:
+
+```bash
+SPRING_PROFILES_ACTIVE=local \
+SPRING_CONFIG_ADDITIONAL_LOCATION="file:$HOME/.config/invoice-generator/" \
+mvn spring-boot:run
+```
+
+Open `http://127.0.0.1:5173`. Vite proxies `/api` calls to Spring Boot at `127.0.0.1:8080`. The UI reads non-sensitive rate/VAT/currency defaults from `GET /api/invoices/defaults`, requests authoritative calculations from `POST /api/invoices/preview`, and downloads PDFs from the existing `POST /api/invoices/pdf` endpoint. All invoice amounts and derived invoice values are calculated by Java.
 
 ## Generate a PDF
 
@@ -81,8 +103,18 @@ The response is an attachment named `ExampleCo_2026_11.pdf` when the synthetic c
 ## Build and tests
 
 ```bash
-mvn test     # Run unit and integration tests
-mvn package  # Run tests and build the executable JAR
+npm --prefix frontend test      # Run frontend tests
+npm --prefix frontend run build # Build frontend assets
+mvn test                        # Run frontend and backend tests
+mvn package                     # Build frontend and executable JAR
 ```
 
-The tests use synthetic configuration only and verify request validation, calculation integration, PDF content and dimensions, and embedded fonts. See `docs/INVOICE-TEMPLATE-ANALYSIS.md` for the retained layout specification and `docs/milestones/MILESTONE4_REPORT.md` for implementation results.
+Maven runs `npm ci`, the Vite production build, frontend tests, and the Java test suite. Vite output is copied into the JAR's static resources. Run the packaged application as one local process:
+
+```bash
+SPRING_PROFILES_ACTIVE=local \
+SPRING_CONFIG_ADDITIONAL_LOCATION="file:$HOME/.config/invoice-generator/" \
+java -jar target/invoice-generator-0.1.0-SNAPSHOT.jar
+```
+
+Open `http://127.0.0.1:8080` for the frontend. Tests use synthetic configuration only and verify request validation, calculation integration, PDF content and dimensions, embedded fonts, frontend validation, preview, and PDF download. See `docs/INVOICE-TEMPLATE-ANALYSIS.md` for the retained layout specification and the [Milestone 4](docs/milestones/MILESTONE4_REPORT.md) and [Milestone 5](docs/milestones/MILESTONE5_REPORT.md) reports for implementation results.

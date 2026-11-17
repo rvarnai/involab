@@ -48,7 +48,7 @@ The current `InvoiceData` contains calculated fields but not issuer, recipient, 
 
 ## Invoice Description and PDF Layout
 
-Render the description as `{InvoiceData.sequenceNumber}. {configured contract description} vom {configured contract date}`. Format the configured `LocalDate` as `dd.MM.yyyy`. Use `InvoiceData` for invoice number, sequence, invoice date, service period, and totals. Use `InvoiceGeneratorProperties` for all issuer, recipient, payment, contract, and currency details.
+Render the description as `{InvoiceData.sequenceNumber}. Teilzahlung für Projektwerkleistungen gemäß {configured contract description} {configured contract number} vom {configured contract date}`. Format the configured `LocalDate` as `dd.MM.yyyy`. Use `InvoiceData` for invoice number, sequence, invoice date, service period, and totals. Use `InvoiceGeneratorProperties` for all issuer, recipient, payment, contract, and currency details.
 
 Replace the proof template with an A4 portrait German invoice using black text on white. Follow the analysis's measured margins, whitespace, block positions, and typography as closely as the available measurements allow. Preserve item index `1`, use Noto Sans regular and bold, and explicitly register both bundled font files from classpath resources with OpenHTMLtoPDF. Do not load operating-system fonts, network resources, or external assets.
 

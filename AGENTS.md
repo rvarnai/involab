@@ -2,19 +2,19 @@
 
 ## Project Structure & Module Organization
 
-The Java application is under `src/main/java/com/invoicegenerator/`, organized into `config/`, `invoice/`, `pdf/`, and `web/`. The fixed Thymeleaf invoice template, server settings, bundled Noto Sans fonts, and font license are under `src/main/resources/`. Automated tests are under `src/test/java/`. Project requirements, decisions, and the sole invoice layout specification are in `docs/`.
+The Java application is under `src/main/java/com/invoicegenerator/`, organized into `config/`, `invoice/`, `pdf/`, and `web/`. The React + TypeScript frontend is under `frontend/`; Vite builds it into `frontend/dist`, which Maven copies into the Spring Boot static resources. The fixed Thymeleaf invoice template, server settings, bundled Noto Sans fonts, and font license are under `src/main/resources/`. Automated tests are under `src/test/java/` and `frontend/src/`.
 
 ## Build, Test, and Development Commands
 
-Use JDK 25 and Maven. Run `mvn test` for the automated test suite, `mvn spring-boot:run` to start the local server, and `mvn package` to build the executable JAR. Run the application with the `local` profile and external configuration described in `README.md`. The PDF endpoint is `POST http://127.0.0.1:8080/api/invoices/pdf`. Run the documented checks before submitting changes; do not rely on IDE-only steps.
+Use JDK 25, Maven, Node.js, and npm. Run `npm --prefix frontend test` for frontend tests, `npm --prefix frontend run build` for the frontend build, `mvn test` for frontend and backend tests, and `mvn package` to build the executable JAR. For frontend development run `npm --prefix frontend run dev`; Vite proxies `/api` to Spring Boot. Run the backend with the `local` profile and external configuration described in `README.md`. The PDF endpoint is `POST http://127.0.0.1:8080/api/invoices/pdf`. Run the documented checks before submitting changes; do not rely on IDE-only steps.
 
 ## Coding Style & Naming Conventions
 
-Follow standard Java conventions, favor descriptive names, and keep modules focused. `InvoiceCalculationService` is framework-independent and owns invoice derivation and financial calculations; do not duplicate those calculations in web, PDF, or template layers. Use `InvoiceData` as the authoritative source for calculated values. Do not add React unless requested.
+Follow standard Java and TypeScript conventions, favor descriptive names, and keep modules focused. `InvoiceCalculationService` is framework-independent and owns invoice derivation and financial calculations; both preview and PDF flows must use the shared calculation coordinator. React may validate input and format backend values but must not calculate invoice amounts, VAT, gross totals, invoice numbers, or invoice dates. Use `InvoiceData` as the authoritative source for calculated values.
 
 ## Testing Guidelines
 
-Tests use JUnit through Spring Boot Test and PDFBox to verify calculation integration, request validation, PDF structure, embedded fonts, and extracted text. Name tests for the behavior they verify and run `mvn test`. Add regression coverage when fixing a defect.
+Backend tests use JUnit through Spring Boot Test and PDFBox; frontend tests use Vitest and Testing Library. Cover API validation, coordinator reuse, PDF structure/fonts/text, frontend validation, preview, errors, and download. Name tests for the behavior they verify and run `mvn test`. Add regression coverage when fixing a defect.
 
 ## Commit & Pull Request Guidelines
 

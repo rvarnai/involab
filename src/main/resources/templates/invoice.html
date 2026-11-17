@@ -159,7 +159,7 @@
 
 <section class="intro">
     <p>Für</p>
-    <p class="description" th:text="${description}">11. Example service description vom 15.01.2025</p>
+    <p class="description"><span th:text="${sequenceNumber}">11</span>. Teilzahlung für Projektwerkleistungen gemäß <span th:text="${contract.description}">Synthetic project services</span> <span th:text="${contract.number}">SYNTH-42</span> vom <span th:text="${contractDate}">15.01.2025</span></p>
     <p class="service-period">Leistungszeitraum: <span th:text="${servicePeriod}">11/2026</span></p>
 </section>
 

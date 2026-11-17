@@ -48,6 +48,7 @@ import org.springframework.test.context.ActiveProfiles;
         "invoice-generator.payment.iban=TEST-IBAN-ONLY",
         "invoice-generator.payment.bic=TESTBIC",
         "invoice-generator.contract.description=Beispielprojekt für Häuser, Gärten und Größe",
+        "invoice-generator.contract.number=SYNTH-42",
         "invoice-generator.contract.date=2025-01-15",
         "invoice-generator.defaults.hourly-rate=80.00",
         "invoice-generator.defaults.vat-rate=0.20",
@@ -56,6 +57,8 @@ import org.springframework.test.context.ActiveProfiles;
 class InvoiceControllerIntegrationTest {
 
     private static final String INVOICE_ENDPOINT = "/api/invoices/pdf";
+    private static final String PREVIEW_ENDPOINT = "/api/invoices/preview";
+    private static final String DEFAULTS_ENDPOINT = "/api/invoices/defaults";
 
     @LocalServerPort
     private int port;
@@ -64,6 +67,73 @@ class InvoiceControllerIntegrationTest {
     private String serverAddress;
 
     private final HttpClient httpClient = HttpClient.newHttpClient();
+
+    @Test
+    void servesBuiltFrontendFromTheSpringWelcomePage() throws Exception {
+        HttpResponse<byte[]> response = get("/");
+
+        assertEquals(200, response.statusCode());
+        assertTrue(response.headers().firstValue("Content-Type").orElseThrow().startsWith("text/html"));
+        String html = new String(response.body(), StandardCharsets.UTF_8);
+        assertTrue(html.contains("<div id=\"root\"></div>"));
+        assertTrue(html.contains("/assets/index-"));
+    }
+
+    @Test
+    void defaultsEndpointReturnsOnlyTheNonSensitiveFormDefaults() throws Exception {
+        HttpResponse<byte[]> response = get(DEFAULTS_ENDPOINT);
+
+        assertEquals(200, response.statusCode());
+        assertTrue(response.headers().firstValue("Content-Type").orElseThrow().startsWith("application/json"));
+        String body = new String(response.body(), StandardCharsets.UTF_8);
+        assertEquals("{\"hourlyRate\":\"80.00\",\"vatRate\":\"0.20\",\"currency\":\"EUR\"}", body);
+        assertFalse(body.contains("Example Issuer Ltd"));
+        assertFalse(body.contains("Example Recipient GmbH"));
+        assertFalse(body.contains("TEST-IBAN-ONLY"));
+        assertFalse(body.contains("SYNTH-42"));
+    }
+
+    @Test
+    void previewEndpointUsesConfiguredRateAndReturnsOnlyCalculatedInvoiceValues() throws Exception {
+        HttpResponse<byte[]> response = postJson(PREVIEW_ENDPOINT, """
+                {"year":2026,"month":11,"hours":152.50}
+                """);
+
+        assertEquals(200, response.statusCode());
+        assertTrue(response.headers().firstValue("Content-Type").orElseThrow().startsWith("application/json"));
+        String body = new String(response.body(), StandardCharsets.UTF_8);
+        assertTrue(body.contains("\"invoiceNumber\":\"20260011\""));
+        assertTrue(body.contains("\"sequenceNumber\":11"));
+        assertTrue(body.contains("\"invoiceDate\":\"2026-11-30\""));
+        assertTrue(body.contains("\"servicePeriod\":\"2026-11\""));
+        assertTrue(body.contains("\"netAmount\":\"12200.00\""));
+        assertTrue(body.contains("\"vatRate\":\"0.20\""));
+        assertTrue(body.contains("\"vatAmount\":\"2440.00\""));
+        assertTrue(body.contains("\"grossAmount\":\"14640.00\""));
+        assertTrue(body.contains("\"currency\":\"EUR\""));
+        assertFalse(body.contains("hourlyRate"));
+        assertFalse(body.contains("hours"));
+        assertFalse(body.contains("Example Issuer Ltd"));
+        assertFalse(body.contains("Example Recipient GmbH"));
+        assertFalse(body.contains("TEST-IBAN-ONLY"));
+        assertFalse(body.contains("SYNTH-42"));
+    }
+
+    @Test
+    void previewEndpointSupportsAnHourlyRateOverrideAndValidatesItsRequest() throws Exception {
+        HttpResponse<byte[]> response = postJson(PREVIEW_ENDPOINT, """
+                {"year":2026,"month":11,"hours":1.00,"hourlyRate":85.00}
+                """);
+
+        assertEquals(200, response.statusCode());
+        String body = new String(response.body(), StandardCharsets.UTF_8);
+        assertTrue(body.contains("\"netAmount\":\"85.00\""));
+        assertTrue(body.contains("\"vatAmount\":\"17.00\""));
+        assertTrue(body.contains("\"grossAmount\":\"102.00\""));
+        assertProblem(postJson(PREVIEW_ENDPOINT, """
+                {"year":2051,"month":11,"hours":1.00}
+                """));
+    }
 
     @Test
     void generatesInvoicePdfUsingConfiguredDefaultRate() throws Exception {
@@ -76,6 +146,7 @@ class InvoiceControllerIntegrationTest {
         String disposition = response.headers().firstValue("Content-Disposition").orElseThrow();
         assertEquals("ExampleCo_2026_11.pdf", ContentDisposition.parse(disposition).getFilename());
         assertTrue(new String(response.body(), 0, 5, StandardCharsets.US_ASCII).startsWith("%PDF-"));
+        Files.write(Path.of("target", "milestone4-generated-invoice.pdf"), response.body());
 
         try (PDDocument document = PDDocument.load(response.body())) {
             assertEquals(1, document.getNumberOfPages());
@@ -86,7 +157,11 @@ class InvoiceControllerIntegrationTest {
             assertContains(text, "Rechnung");
             assertContains(text, "20260011");
             assertContains(text, "30.11.2026");
-            assertContains(text, "11. Beispielprojekt für Häuser, Gärten und Größe vom 15.01.2025");
+            assertContains(text, "11. Teilzahlung für Projektwerkleistungen gemäß");
+            assertContains(text, "Beispielprojekt für Häuser, Gärten und");
+            assertContains(text, "Größe");
+            assertContains(text, "SYNTH-42");
+            assertContains(text, "15.01.2025");
             assertContains(text, "11/2026");
             assertContains(text, "12.200,00 €");
             assertContains(text, "20 %");
@@ -104,7 +179,6 @@ class InvoiceControllerIntegrationTest {
             assertFalse(text.contains("80,00"), "Hourly rate must not appear in the PDF");
             assertEmbeddedNotoFonts(document);
 
-            Files.write(Path.of("target", "milestone4-generated-invoice.pdf"), response.body());
         }
     }
 
@@ -179,13 +253,27 @@ class InvoiceControllerIntegrationTest {
     }
 
     private HttpResponse<byte[]> postJson(String json) throws Exception {
+        return postJson(INVOICE_ENDPOINT, json);
+    }
+
+    private HttpResponse<byte[]> postJson(String endpoint, String json) throws Exception {
         HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create("http://127.0.0.1:" + port + INVOICE_ENDPOINT))
+                .uri(URI.create("http://127.0.0.1:" + port + endpoint))
                 .header("Content-Type", "application/json")
-                .header("Accept", "application/pdf")
+                .header("Accept", endpoint.equals(INVOICE_ENDPOINT)
+                        ? "application/pdf"
+                        : "application/json")
                 .POST(json.isEmpty()
                         ? HttpRequest.BodyPublishers.noBody()
                         : HttpRequest.BodyPublishers.ofString(json))
+                .build();
+        return httpClient.send(request, HttpResponse.BodyHandlers.ofByteArray());
+    }
+
+    private HttpResponse<byte[]> get(String endpoint) throws Exception {
+        HttpRequest request = HttpRequest.newBuilder()
+                .uri(URI.create("http://127.0.0.1:" + port + endpoint))
+                .GET()
                 .build();
         return httpClient.send(request, HttpResponse.BodyHandlers.ofByteArray());
     }

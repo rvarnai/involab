@@ -55,6 +55,7 @@ public record InvoiceGeneratorProperties(
 
     public record Contract(
             @NotBlank String description,
+            @NotBlank String number,
             @NotNull LocalDate date) {
     }
 
