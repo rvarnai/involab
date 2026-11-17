@@ -2,56 +2,44 @@
 
 ## Overview
 
-Use one local Spring Boot application (Java 25, Maven) to serve the React + TypeScript UI and generate invoice PDFs. Package the compiled UI into the application for one-process use. Bind the server explicitly to `127.0.0.1`. There is no database, remote service, cloud deployment, authentication, or invoice history.
+One local Spring Boot process (Java 25, Maven) serves the invoice-generation API and renders a fixed Thymeleaf template to PDF with OpenHTMLtoPDF. It binds only to `127.0.0.1`. The current milestone has no React frontend, database, cloud deployment, authentication, remote assets, or invoice history.
 
-React handles interactive data entry. The server supplies the configured default hourly rate; the user can override it for a generation request. Thymeleaf renders the fixed German invoice HTML. OpenHTMLtoPDF converts that HTML to PDF. Its supported HTML/CSS subset is narrower than a browser's and it does not run JavaScript, so use simple renderer-compatible layout, local Noto Sans font files, and local assets only.
+## Request and Generation Flow
 
-## Request and Calculation Flow
+1. `InvoiceController` accepts `POST /api/invoices/pdf` JSON and validates the request record.
+2. `InvoicePdfService` chooses the optional hourly-rate override or configured default and combines request inputs with the configured VAT rate.
+3. The framework-independent `InvoiceCalculationService` derives one immutable `InvoiceData` containing invoice number, sequence, invoice date, service period, and rounded net/VAT/gross amounts.
+4. `InvoicePdfRenderer` receives `InvoiceData` and `InvoiceGeneratorProperties`, renders `templates/invoice.html` through Thymeleaf, explicitly registers bundled Noto Sans regular and bold fonts, then converts the HTML to A4 portrait PDF.
+5. `InvoiceFilenameGenerator` combines `InvoiceData` year/month with the explicitly configured recipient short name.
+6. The controller returns the PDF as an attachment. API errors use `ProblemDetail` responses without exposing configuration or internal exception details.
 
-1. React submits only year, month, hours worked (maximum 2 decimal places, at most 184 per month), and the applied hourly rate (minimum EUR 0.01, maximum 2 decimal places).
-2. The web layer validates these inputs and invokes the single `InvoiceCalculationService`.
-3. `InvoiceCalculationService` reads typed YAML-backed properties and creates one immutable `InvoiceData` containing every configured, entered, and derived value needed by the template and filename.
-4. The PDF renderer renders the Thymeleaf template from `InvoiceData` and converts it to PDF.
-5. The filename generator consumes that same `InvoiceData` and returns `<sanitized-issuer-name>_YYYY_MM.pdf`.
-6. The web layer returns the PDF with a download content disposition.
+## Responsibilities and Data
 
-The frontend must not submit company or recipient data, invoice number, sequence, invoice date, service period, or monetary totals. The backend is authoritative. Do not duplicate derivation in the controller, template, or filename generator.
+`web/InvoiceRequest` contains only `Integer year`, `Integer month`, `BigDecimal hours`, and nullable `BigDecimal hourlyRate`. It validates year 2025–2050, month 1–12, hours 0–184 with at most two decimal places, and supplied rate >= EUR 0.01 with at most two decimal places. Missing/null required values, malformed JSON, empty bodies, and unexpected structure produce HTTP 400 `application/problem+json`; unexpected generation errors produce generic HTTP 500.
 
-## Calculation Service and InvoiceData
+`InvoiceCalculationService` remains unchanged and independent of Spring. It derives invoice number `YYYY00MM`, numeric month sequence 1–12, `YearMonth` month-end `LocalDate`, and service period `MM/yyyy`. It rounds net from hours × rate to two places with `HALF_UP`, calculates VAT from rounded net and rounds it likewise, then adds the rounded values for gross. It produces the single authoritative `InvoiceData`; rendering and filename logic do not repeat those calculations.
 
-`InvoiceCalculationService` is the single owner of invoice derivation and financial calculations. Given the validated user inputs and configuration, it calculates:
+Configuration is bound to immutable nested `InvoiceGeneratorProperties` records under `invoice-generator`, with nested Jakarta validation. Renderer uses configuration for issuer, recipient, contract, payment, currency and VAT presentation; `InvoiceData` supplies all calculated values. The renderer formats dates as `dd.MM.yyyy` and amounts/percentages using German conventions. Template expressions only present data; they do not calculate it.
 
-- Invoice number `YYYY00MM`.
-- Sequence number as the selected month from `1` to `12` (no zero padding).
-- Invoice description by prefixing the configured contract description with `[sequence]. `; the actual contract description and date are required YAML-backed properties kept only in the external local configuration. Do not commit their values.
-- Invoice date using `YearMonth.atEndOfMonth()`, retained as `LocalDate`.
-- Service period from selected year/month.
-- Net, VAT, and gross amounts using `BigDecimal` and `RoundingMode.HALF_UP` to scale 2: calculate hours × rate and round net; calculate VAT from rounded net and round VAT; add rounded net and VAT for gross.
-
-`InvoiceData` should be immutable (a Java record is suitable) and include all render/download data: issuer identity and structured address/contact/VAT values; recipient identity/structured address/attention/VAT values; payment details; configured contract description and date; selected year/month; sequence and final description; invoice number; `LocalDate` invoice date; service period; entered hours and applied rate; currency and VAT rate; net, VAT, and gross amounts. Present the invoice date with the Java pattern `dd.MM.yyyy` and service period with `MM/yyyy`; German number/currency formatting produces forms such as `11.426,80 €`. Formatting does not recalculate values.
-
-Keep request/input types separate from `InvoiceData` so clients cannot provide derived or configured fields. Keep financial calculations independently unit-testable by testing `InvoiceCalculationService` without the web, PDF, or template layers.
+The filename format is `{recipient.short-name}_YYYY_MM.pdf`, e.g. `ExampleCo_2026_11.pdf`. `short-name` is required and explicitly configured, separate from legal recipient name, and restricted to Unicode letters and digits. No derivation or sanitization is used.
 
 ## External Configuration and Security
 
-Bind immutable, nested Java configuration records using `@ConfigurationProperties(prefix = "invoice-generator")` and Jakarta Bean Validation. Company, recipient, payment, contract, and defaults groups are required. Cascade validation into nested addresses; require all company and recipient address fields, non-blank IBAN/BIC, a valid contract `LocalDate`, a positive hourly rate with at most two decimal places, a VAT rate greater than zero and no greater than 1, and currency EUR. Store all personal and business values only in `~/.config/invoice-generator/application-local.yml`, outside version control, with file mode 600. Load it through Spring Boot external configuration by activating the `local` profile and adding the expanded absolute directory (for example, `SPRING_PROFILES_ACTIVE=local` and `SPRING_CONFIG_ADDITIONAL_LOCATION="file:$HOME/.config/invoice-generator/"`). Do not rely on literal `~` expansion. Do not log or expose bank details unnecessarily. Never load remote HTML, CSS, fonts, or images during PDF generation.
+Store real business information only in `~/.config/invoice-generator/application-local.yml`, mode `600`, and load it with Spring Boot external configuration and the `local` profile. For example, set `SPRING_PROFILES_ACTIVE=local` and `SPRING_CONFIG_ADDITIONAL_LOCATION="file:$HOME/.config/invoice-generator/"`. Required issuer/recipient addresses, payment details, contract settings, and defaults fail validation at startup. Defaults are EUR 80.00 hourly rate, EUR currency, and 20% VAT. Tracked examples and tests use synthetic values only. Do not log banking details or expose configuration in errors.
 
-## Suggested Structure
+## Project Structure
 
 ```text
-src/main/java/.../
-  config/       # Typed configuration properties
-  web/          # Input validation and PDF download endpoint
-  invoice/      # Request model, InvoiceData, InvoiceCalculationService
-  pdf/          # Thymeleaf/OpenHTMLtoPDF renderer and filename generator
+src/main/java/com/invoicegenerator/
+  config/       # External properties and calculation-service bean registration
+  invoice/      # InvoiceData, input, and framework-independent calculations
+  pdf/          # PDF orchestration, renderer, filename generation
+  web/          # Request, controller, and API error mapping
 src/main/resources/
-  templates/    # Fixed invoice template and print CSS
-  static/       # Compiled React application
-src/test/java/  # Unit and integration tests
-frontend/       # React + TypeScript source/build configuration
-docs/           # Requirements, architecture, decisions, reference analysis
+  templates/    # Fixed Thymeleaf invoice
+  fonts/        # Bundled Noto Sans regular and bold
+src/test/java/  # Calculation, configuration, filename, and endpoint/PDF tests
+docs/           # Requirements, decisions, retained template analysis, milestones
 ```
 
-## PDF Reproduction
-
-Use A4 portrait and match the reference's margins, positions, whitespace, line breaks, typography, and footer. Bundle Noto Sans regular and bold font files. Retain item index `1` and the configurable contract date line. Keep country as a structured address property but do not display a country line. Keep the invoice calculation output as the single data source for the template and filename. Sanitize the issuer name for the filename by replacing spaces with underscores, removing filesystem-invalid characters, and falling back to `invoice` if empty. Compare generated PDFs visually with the reference and verify text, page size, and download filename.
+Use only the renderer-supported HTML/CSS subset, A4 portrait layout, local resources, black text on white, and omit the configured address country line while retaining it in configuration. The confidential source PDF has been deleted; `INVOICE-TEMPLATE-ANALYSIS.md` is the only reference.

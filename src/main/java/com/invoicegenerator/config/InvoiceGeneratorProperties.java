@@ -33,6 +33,7 @@ public record InvoiceGeneratorProperties(
 
     public record Recipient(
             @NotBlank String name,
+            @NotBlank @Pattern(regexp = "[\\p{L}\\p{N}]+", message = "must contain only letters and digits") String shortName,
             @NotNull @Valid Address address,
             @NotBlank String attentionLine,
             @NotBlank String vatNumber) {

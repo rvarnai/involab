@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="de" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <title>Rechnung</title>
+    <style>
+        @page {
+            size: A4 portrait;
+            margin: 25mm 30mm 14mm 25mm;
+        }
+
+        body {
+            color: #000000;
+            font-family: "Noto Sans", sans-serif;
+            font-size: 9.5pt;
+            line-height: 1.25;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+        }
+
+        td {
+            vertical-align: top;
+            padding: 0;
+        }
+
+        .header-left {
+            width: 58%;
+        }
+
+        .header-right {
+            width: 42%;
+            text-align: right;
+            padding-top: 28mm;
+        }
+
+        .company-name {
+            margin-bottom: 13mm;
+        }
+
+        .recipient-label {
+            font-weight: bold;
+            margin: 8mm 0 2mm;
+        }
+
+        .recipient-address p,
+        .company-address p,
+        .header-right p {
+            margin: 0;
+        }
+
+        h1 {
+            font-size: 22pt;
+            line-height: 1.1;
+            font-weight: 400;
+            margin: 14mm 0 9mm 13mm;
+        }
+
+        .intro p {
+            margin: 0 0 2mm;
+        }
+
+        .description {
+            font-weight: bold;
+            margin-top: 2mm !important;
+        }
+
+        .service-period {
+            margin-top: 5mm !important;
+        }
+
+        .amount-table {
+            margin: 20mm auto 0;
+            width: 82%;
+        }
+
+        .amount-table td {
+            padding: 1.3mm 0;
+        }
+
+        .item-index {
+            width: 8%;
+        }
+
+        .item-description {
+            width: 57%;
+        }
+
+        .amount {
+            width: 35%;
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .vat-row td,
+        .gross-row td {
+            padding-top: 3mm;
+        }
+
+        .gross-row {
+            font-weight: bold;
+        }
+
+        .payment {
+            margin-top: 17mm;
+            text-align: center;
+        }
+
+        .payment p {
+            margin: 1.5mm 0;
+        }
+
+        .thanks {
+            margin-top: 8mm !important;
+        }
+
+        .footer {
+            position: fixed;
+            bottom: 2mm;
+            left: 0;
+            width: 100%;
+            font-size: 8pt;
+        }
+
+        .footer td {
+            width: 25%;
+            white-space: nowrap;
+        }
+    </style>
+</head>
+<body>
+<table class="header">
+    <tr>
+        <td class="header-left">
+            <div class="company-name" th:text="${company.name}">Example Company</div>
+            <div class="company-address">
+                <p th:text="${company.address.street}">Example Street 1</p>
+                <p><span th:text="${company.address.postalCode}">1010</span> <span th:text="${company.address.city}">Example City</span></p>
+            </div>
+            <p class="recipient-label">Rechnungsempfänger:</p>
+            <div class="recipient-address">
+                <p th:text="${recipient.name}">Example Recipient</p>
+                <p th:text="${recipient.address.street}">Recipient Street 2</p>
+                <p><span th:text="${recipient.address.postalCode}">1020</span> <span th:text="${recipient.address.city}">Example City</span></p>
+                <p th:text="${recipient.attentionLine}">Example Contact</p>
+            </div>
+        </td>
+        <td class="header-right">
+            <p><span th:text="${issuerCity}">Example City</span>, am <span th:text="${invoiceDate}">30.11.2026</span></p>
+            <p>Rechnungsnummer: <span th:text="${invoiceNumber}">20260011</span></p>
+            <p>Kunden UID Nummer: <span th:text="${recipient.vatNumber}">EXAMPLE-RECIPIENT-VAT</span></p>
+        </td>
+    </tr>
+</table>
+
+<h1>Rechnung</h1>
+
+<section class="intro">
+    <p>Für</p>
+    <p class="description" th:text="${description}">11. Example service description vom 15.01.2025</p>
+    <p class="service-period">Leistungszeitraum: <span th:text="${servicePeriod}">11/2026</span></p>
+</section>
+
+<table class="amount-table">
+    <tr>
+        <td class="item-index" rowspan="3">1.</td>
+        <td class="item-description">Teilzahlung<br />Projektwerklohn</td>
+        <td class="amount" th:text="${netAmount}">11.426,80 €</td>
+    </tr>
+    <tr class="vat-row">
+        <td th:text="|Zzgl. ${vatRate} Ust.|">Zzgl. 20 % Ust.</td>
+        <td class="amount" th:text="${vatAmount}">2.285,36 €</td>
+    </tr>
+    <tr class="gross-row">
+        <td>Gesamt:</td>
+        <td class="amount" th:text="${grossAmount}">13.712,16 €</td>
+    </tr>
+</table>
+
+<section class="payment">
+    <p>Zahlbar gem. Vereinbarung auf unser Konto bei der</p>
+    <p><span th:text="${payment.bankName}">Example Bank</span> · <span th:text="${payment.accountHolder}">Example Holder</span></p>
+    <p><span th:text="${payment.iban}">TEST-IBAN</span> · <span th:text="${payment.bic}">TESTBIC</span></p>
+    <p class="thanks">Vielen Dank für die gute Zusammenarbeit.</p>
+</section>
+
+<table class="footer">
+    <tr>
+        <td th:text="${company.name}">Example Company</td>
+        <td th:text="${company.phone}">00000000</td>
+        <td th:text="${company.vatNumber}">EXAMPLE-VAT</td>
+        <td th:text="${company.email}">company@example.invalid</td>
+    </tr>
+</table>
+</body>
+</html>

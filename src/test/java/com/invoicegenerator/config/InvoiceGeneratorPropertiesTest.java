@@ -33,6 +33,7 @@ class InvoiceGeneratorPropertiesTest {
             InvoiceGeneratorProperties properties = context.getBean(InvoiceGeneratorProperties.class);
             assertThat(properties.company().name()).isEqualTo("Example Company");
             assertThat(properties.company().address().postalCode()).isEqualTo("1010");
+            assertThat(properties.recipient().shortName()).isEqualTo("ExampleCo");
             assertThat(properties.recipient().attentionLine()).isEqualTo("Example Contact");
             assertThat(properties.payment().iban()).isEqualTo("TEST-IBAN");
             assertThat(properties.payment().bic()).isEqualTo("TESTBIC");
@@ -72,6 +73,19 @@ class InvoiceGeneratorPropertiesTest {
         assertConfigurationFailsWith("invoice-generator.company.address.city=");
         assertConfigurationFailsWith("invoice-generator.recipient.address.country=");
         assertConfigurationFailsWith("invoice-generator.payment.bic=");
+    }
+
+    @Test
+    void validatesRecipientShortNameAndAllowsUnicodeLettersAndDigits() {
+        contextRunner.withPropertyValues(withOverride("invoice-generator.recipient.short-name=Möbius7"))
+                .run(context -> {
+                    assertThat(context).hasNotFailed();
+                    assertThat(context.getBean(InvoiceGeneratorProperties.class).recipient().shortName())
+                            .isEqualTo("Möbius7");
+                });
+
+        Stream.of("", "Example Co", "Example/Co", "Example.Co", "Example-Co", "Example<Co>")
+                .forEach(value -> assertConfigurationFailsWith("invoice-generator.recipient.short-name=" + value));
     }
 
     @Test
@@ -125,6 +139,7 @@ class InvoiceGeneratorPropertiesTest {
                     vat-number: EXAMPLE-VAT
                   recipient:
                     name: Example Recipient
+                    short-name: ExampleCo
                     address:
                       street: Recipient Street 2
                       postal-code: '1020'
@@ -158,6 +173,7 @@ class InvoiceGeneratorPropertiesTest {
                 "invoice-generator.company.email=company@example.invalid",
                 "invoice-generator.company.vat-number=ATU00000000",
                 "invoice-generator.recipient.name=Example Recipient",
+                "invoice-generator.recipient.short-name=ExampleCo",
                 "invoice-generator.recipient.address.street=Recipient Street 2",
                 "invoice-generator.recipient.address.postal-code=1020",
                 "invoice-generator.recipient.address.city=Example City",

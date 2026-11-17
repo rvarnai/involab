@@ -1,78 +1,60 @@
-# Invoice Generator PDF Proof of Concept
+# Invoice Generator
 
-This local application is a Java 25/Spring Boot proof of concept for generating a simple German invoice-like PDF. It uses Thymeleaf, OpenHTMLtoPDF, and bundled Noto Sans fonts. It does not yet implement the final invoice workflow.
+A local Java 25/Spring Boot application that produces a German A4 invoice PDF. It uses the existing calculation engine, Thymeleaf, OpenHTMLtoPDF, and bundled Noto Sans fonts. The application binds only to `127.0.0.1`; there is no database, authentication, cloud service, invoice history, or React frontend in this milestone.
 
-## Prerequisites
+## Requirements
 
 - JDK 25
-- Maven 3.6.3 or newer
+- Maven 3.9 or newer
+- Local business configuration at `~/.config/invoice-generator/application-local.yml`
 
-Check the active tools with:
+## Configure and run
 
-```bash
-java -version
-mvn -version
-```
-
-## Local Configuration
-
-The application requires the Spring `local` profile and an external configuration file at `~/.config/invoice-generator/application-local.yml`. Create a private configuration directory and file:
+Create the external configuration file using the properties and nested structure from `InvoiceGeneratorProperties` (issuer, recipient, payment, contract, and defaults). Do not put real business or banking details in the repository. The recipient configuration must include an explicit `short-name`; it is used for the PDF filename and must contain only Unicode letters and digits. Protect the file:
 
 ```bash
-mkdir -p "$HOME/.config/invoice-generator"
-chmod 700 "$HOME/.config/invoice-generator"
-$EDITOR "$HOME/.config/invoice-generator/application-local.yml"
-chmod 600 "$HOME/.config/invoice-generator/application-local.yml"
+chmod 600 ~/.config/invoice-generator/application-local.yml
 ```
 
-Use this structure, replacing every placeholder with your local values. Do not commit the file or copy personal/business values into repository files.
+This synthetic example shows the required YAML structure; replace every example with your own local values. Its placeholder payment identifiers are not usable banking details.
 
 ```yaml
 invoice-generator:
   company:
-    name: REPLACE_WITH_COMPANY_NAME
+    name: Example Issuer Ltd
     address:
-      street: REPLACE_WITH_STREET
-      postal-code: REPLACE_WITH_POSTAL_CODE
-      city: REPLACE_WITH_CITY
-      country: REPLACE_WITH_COUNTRY
-    phone: REPLACE_WITH_PHONE
-    email: replace@example.invalid
-    vat-number: REPLACE_WITH_VAT_NUMBER
+      street: Issuer Street 1
+      postal-code: '1010'
+      city: Beispielstadt
+      country: Austria
+    phone: '00000000'
+    email: issuer@example.invalid
+    vat-number: EXAMPLE-ISSUER-VAT
   recipient:
-    name: REPLACE_WITH_RECIPIENT_NAME
+    name: Example Recipient GmbH
+    short-name: ExampleCo
     address:
-      street: REPLACE_WITH_STREET
-      postal-code: REPLACE_WITH_POSTAL_CODE
-      city: REPLACE_WITH_CITY
-      country: REPLACE_WITH_COUNTRY
-    attention-line: REPLACE_WITH_ATTENTION_LINE
-    vat-number: REPLACE_WITH_VAT_NUMBER
+      street: Recipient Street 2
+      postal-code: '1020'
+      city: Beispielstadt
+      country: Austria
+    attention-line: Example Contact
+    vat-number: EXAMPLE-RECIPIENT-VAT
   payment:
-    bank-name: REPLACE_WITH_BANK_NAME
-    account-holder: REPLACE_WITH_ACCOUNT_HOLDER
-    iban: REPLACE_WITH_IBAN
-    bic: REPLACE_WITH_BIC
+    bank-name: Example Bank
+    account-holder: Example Account Holder
+    iban: TEST-IBAN-ONLY
+    bic: TESTBIC
   contract:
-    description: REPLACE_WITH_CONTRACT_DESCRIPTION
-    date: REPLACE_WITH_ISO_DATE
+    description: Synthetic project services
+    date: 2025-01-15
   defaults:
     hourly-rate: 80.00
     vat-rate: 0.20
     currency: EUR
 ```
 
-The configuration prefix is `invoice-generator`. Company and recipient addresses require street, postal code, city, and country. The contract date must be a valid ISO date (`yyyy-MM-dd`). Missing or invalid required configuration prevents startup. Keep permissions restrictive; on Linux, use `chmod 600` for the YAML file.
-
-## Build, Test, and Run
-
-Run the full automated test suite:
-
-```bash
-mvn test
-```
-
-Start from a terminal. Spring Boot loads `application-local.yml` from the external directory using its standard additional-location support:
+Run with Spring Boot's external config support and local profile:
 
 ```bash
 SPRING_PROFILES_ACTIVE=local \
@@ -80,28 +62,27 @@ SPRING_CONFIG_ADDITIONAL_LOCATION="file:$HOME/.config/invoice-generator/" \
 mvn spring-boot:run
 ```
 
-The server listens only on `127.0.0.1:8080`. Download the proof PDF from another terminal:
+For IntelliJ IDEA, create a Spring Boot run configuration for the application main class, set active profile `local`, and add `SPRING_CONFIG_ADDITIONAL_LOCATION=file:$HOME/.config/invoice-generator/` to its environment variables. Keep the configuration file outside the project.
+
+## Generate a PDF
+
+Send JSON to `POST /api/invoices/pdf` on `127.0.0.1:8080`. Omit `hourlyRate` or send `null` to use the configured default. The VAT rate is always configured server-side.
 
 ```bash
-curl --fail --output invoice-poc.pdf http://127.0.0.1:8080/api/proof/invoice.pdf
+curl --fail-with-body -OJ \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/pdf' \
+  --data '{"year":2026,"month":11,"hours":152.50,"hourlyRate":null}' \
+  http://127.0.0.1:8080/api/invoices/pdf
 ```
 
-### IntelliJ IDEA
+The response is an attachment named `ExampleCo_2026_11.pdf` when the synthetic configured recipient short name is `ExampleCo`. Invalid requests return `application/problem+json` with HTTP 400; unexpected generation errors return a generic HTTP 500 problem response.
 
-Create or edit a Spring Boot run configuration for `com.invoicegenerator.InvoiceGeneratorApplication`:
-
-1. Select a JDK 25 project SDK.
-2. Set **Active profiles** to `local` (or add `SPRING_PROFILES_ACTIVE=local` to environment variables).
-3. Add `SPRING_CONFIG_ADDITIONAL_LOCATION=file:/home/your-user/.config/invoice-generator/` to environment variables, replacing `your-user` with the absolute home directory name.
-4. Run the application. Startup validation reports missing or invalid configuration.
-
-To build the executable JAR:
+## Build and tests
 
 ```bash
-mvn package
-SPRING_PROFILES_ACTIVE=local \
-SPRING_CONFIG_ADDITIONAL_LOCATION="file:$HOME/.config/invoice-generator/" \
-java -jar target/invoice-generator-0.1.0-SNAPSHOT.jar
+mvn test     # Run unit and integration tests
+mvn package  # Run tests and build the executable JAR
 ```
 
-The PDF fonts are bundled classpath resources, so generation does not depend on system-installed fonts or internet access. Noto Sans is distributed under SIL Open Font License 1.1; see [OFL.txt](src/main/resources/fonts/OFL.txt).
+The tests use synthetic configuration only and verify request validation, calculation integration, PDF content and dimensions, and embedded fonts. See `docs/INVOICE-TEMPLATE-ANALYSIS.md` for the retained layout specification and `docs/milestones/MILESTONE4_REPORT.md` for implementation results.

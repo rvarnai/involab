@@ -44,7 +44,7 @@ No logo, raster image, illustration, signature, stamp, icon, decorative line, or
 
 | Content | Classification | Template handling |
 |---|---|---|
-| Issuer name, structured address, phone, email, and VAT number | Static configuration | Required YAML-backed values in the external local file; render in the same header/footer positions. Keep country in configuration but do not display a country line. Issuer name supplies the filename company-name component. |
+| Issuer name, structured address, phone, email, and VAT number | Static configuration | Required YAML-backed values in the external local file; render in the same header/footer positions. Keep country in configuration but do not display a country line. |
 | Recipient name, structured address, attention line, and VAT number | Static configuration | Required YAML-backed values in the external local file; render in recipient/header positions. Keep country in configuration but do not display a country line. |
 | Bank name, account holder, IBAN, BIC | Static configuration | Required YAML-backed payment values in the external local file. |
 | Contract description and date | Static configuration | Required, configurable YAML values stored only in the external local configuration; confidential values are omitted from this repository. |
@@ -57,7 +57,7 @@ No logo, raster image, illustration, signature, stamp, icon, decorative line, or
 | Hours worked | Dynamic user input | At most two decimal places and no more than 184 per month; used by backend calculation but not printed. |
 | Hourly rate | Dynamic user input | Initialized from EUR 80.00 configuration; minimum EUR 0.01 and at most two decimal places; used by backend calculation but not printed. |
 | Net, VAT percentage/amount, and gross | Dynamic, backend-calculated | Calculate net, round to two decimals HALF_UP; calculate VAT from rounded net and round HALF_UP; gross is the sum of rounded net and VAT. Format amounts in German style. |
-| PDF filename | Dynamic, backend-generated | `<sanitized-issuer-name>_YYYY_MM.pdf`; replace spaces with underscores, remove filesystem-invalid characters, and use `invoice` if empty. Generate from the same `InvoiceData`. |
+| PDF filename | Dynamic, backend-generated | `{recipient.short-name}_YYYY_MM.pdf`, e.g. `ExampleCo_2026_11.pdf`. The explicit recipient short name is restricted to Unicode letters and digits; it is separate from the legal name and is not derived or sanitized. Year/month come from the calculated invoice data. |
 
 ## Limits of extraction
 

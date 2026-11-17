@@ -1,16 +1,9 @@
-# Documentation Summary
+# Project Summary
 
-The current project requirements specify a default hourly rate of EUR 80.00, a maximum of 184 hours per month, and no more than two decimal places for hours or rate. The minimum hourly rate is EUR 0.01.
+The application is a local Java 25/Spring Boot service that generates one German A4 invoice PDF from a fixed Thymeleaf template. Milestone 4 replaces the static proof PDF with `POST /api/invoices/pdf`, request validation and consistent ProblemDetail errors, configured default-rate selection, calculation integration, invoice rendering, and attachment filename generation. React remains deferred.
 
-Milestone 1 is implemented as a Java 25/Spring Boot Maven proof of concept bound to `127.0.0.1`. It exposes a PDF endpoint using Thymeleaf and OpenHTMLtoPDF with Noto Sans bundled as classpath resources. React and the business invoice calculations remain future work. The final architecture requirements remain documented in `ARCHITECTURE.md` and `REQUIREMENTS.md`.
+`InvoiceCalculationService` remains framework-independent and is the single source for `InvoiceData` calculations. The PDF renderer combines that data with validated external issuer, recipient, payment, and contract configuration, formats German dates and amounts, and uses bundled Noto Sans fonts. The generated file uses the explicitly configured recipient short name, such as `ExampleCo_2026_11.pdf`.
 
-Company, recipient, payment, contract, and default values are bound under the `invoice-generator` prefix from `~/.config/invoice-generator/application-local.yml` using Spring Boot external configuration and the `local` profile. Jakarta Bean Validation rejects missing or invalid mandatory properties at startup. Keep the file private with mode 600 and do not include personal or business values in repository files. The template follows the retained German A4 portrait layout and content specification in `INVOICE-TEMPLATE-ANALYSIS.md`, retains item index `1` and the configurable contract date, uses Noto Sans, and omits configured country lines. The confidential source PDF is not retained.
+Real personal and business settings belong only in `~/.config/invoice-generator/application-local.yml`, loaded with Spring's `local` profile and external configuration support. Protect it with mode 600. Source, tests, and tracked examples use synthetic data only. The original invoice PDF is deleted; `INVOICE-TEMPLATE-ANALYSIS.md` is the sole retained layout specification.
 
-The documentation set is:
-
-- [REQUIREMENTS.md](REQUIREMENTS.md) — business and technical requirements.
-- [ARCHITECTURE.md](ARCHITECTURE.md) — application flow, service boundaries, and `InvoiceData`.
-- [DECISIONS.md](DECISIONS.md) — accepted architecture and calculation decisions.
-- [INVOICE-TEMPLATE-ANALYSIS.md](INVOICE-TEMPLATE-ANALYSIS.md) — sole retained layout and content-structure specification for invoice reproduction.
-
-The proof of concept does not implement the final invoice workflow. Current business requirements specify no minimum hours or maximum hourly rate; those limits remain intentionally unconstrained.
+See [REQUIREMENTS.md](REQUIREMENTS.md), [ARCHITECTURE.md](ARCHITECTURE.md), [DECISIONS.md](DECISIONS.md), [INVOICE-TEMPLATE-ANALYSIS.md](INVOICE-TEMPLATE-ANALYSIS.md), and [the Milestone 4 report](milestones/MILESTONE4_REPORT.md).

@@ -2,47 +2,38 @@
 
 ## Scope and Runtime
 
-Create and download one PDF invoice from a fixed template. The application runs locally only, binds to `127.0.0.1`, and uses Java 25, Spring Boot, Maven, React + TypeScript, Thymeleaf, and OpenHTMLtoPDF. Do not add a database, cloud hosting, authentication, or invoice history.
+Generate one German PDF invoice from a fixed template. The application runs only on the local computer, binds to `127.0.0.1`, and uses Java 25, Spring Boot, Maven, Thymeleaf, OpenHTMLtoPDF, and bundled Noto Sans fonts. React + TypeScript remains a future UI preference; this milestone has no frontend. Do not add a database, cloud hosting, authentication, or invoice history.
 
-## User Inputs
+## API and Inputs
 
-- Year, defaulting to the current year.
-- Month, defaulting to the current month.
-- Hours worked.
-- Hourly rate, initialized to the configured default of EUR 80.00 and editable for that invoice.
+`POST /api/invoices/pdf` accepts `application/json` and returns an `application/pdf` attachment. The JSON fields are integer `year` (required, 2025–2050), integer `month` (required, 1–12), decimal `hours` (required, 0–184 inclusive, at most two decimal places), and optional decimal `hourlyRate` (minimum EUR 0.01, at most two decimal places). Omitted or null rate uses the configured default. The VAT rate is always configured. Malformed, empty, incomplete, invalid, or unexpected request data returns HTTP 400 with `application/problem+json`; unexpected generation failures return a generic HTTP 500 problem response.
 
-Hours must have no more than two decimal places and must not exceed 184 per month. Hourly rate must have no more than two decimal places and must be at least EUR 0.01.
+The UI or caller may provide only the inputs above. Issuer, recipient and payment details, invoice number, sequence, dates, description, and totals are configuration or backend-derived values, never client-controlled fields. Hours and hourly rate are not displayed in the PDF.
 
-Hours and hourly rate are inputs but are not printed explicitly in the PDF. The company name, issuer, recipient, and payment details are configuration, not UI inputs. Invoice number, sequence number, invoice date, service period, and totals are derived values, not editable inputs.
+## Invoice Rules
 
-## Invoice Rules and Calculations
+- Invoice number: `YYYY00MM`; September 2026 is `20260009`.
+- Sequence number: month as an integer from 1–12 with no leading zero.
+- Description: `{sequence}. {configured contract description} vom {configured contract date}`.
+- Invoice date: last day of month from backend `YearMonth`, retained as `LocalDate`, displayed `dd.MM.yyyy`.
+- Service period: `MM/yyyy`.
+- Net = hours × effective hourly rate, rounded to scale 2 using `HALF_UP`.
+- VAT = rounded net × configured VAT rate, rounded to scale 2 using `HALF_UP`.
+- Gross = rounded net + rounded VAT. Monetary results have scale 2.
+- Display `Projektwerklohn` (net), VAT percentage and amount, and `Gesamt` (gross); preserve item index `1`.
 
-- **Invoice number:** `YYYY00MM`, with a two-digit month. September 2026 is `20260009`.
-- **Sequence number:** numeric month without leading zero: January–September are `1`–`9`; October–December are `10`–`12`.
-- **Description:** `[sequence]. {configured contract description}`; the sequence is inserted by the backend. Retain the contract-date line, with its date supplied by configuration. Actual contract text and date belong in the external local configuration and must not be committed.
-- **Invoice date:** last calendar day of the selected month, calculated by the backend using `YearMonth`. Keep it internally as `LocalDate`; display it as `DD.MM.YYYY`.
-- **Service period:** selected month/year displayed as `MM/YYYY`.
-- **Net amount:** hours × hourly rate.
-- **VAT amount:** net amount × configured VAT rate.
-- **Gross amount:** net amount + VAT amount.
-- Use `BigDecimal` for monetary arithmetic. Calculate hours × hourly rate, round net to two decimal places using `RoundingMode.HALF_UP`, calculate VAT from the rounded net and configured VAT rate, round VAT to two decimal places using `RoundingMode.HALF_UP`, then calculate gross as rounded net + rounded VAT.
-- The PDF displays `Projektwerklohn` and the net amount, VAT percentage and amount, and `Gesamt` and the gross amount. It does not display hours or hourly rate.
-- **PDF filename:** `<company_name>_YYYY_MM.pdf`, with a two-digit month; the configured issuer name is the company name. Replace spaces with underscores, remove filesystem-invalid characters, and use `invoice` if sanitization leaves an empty name.
-- **Number formatting:** German number and currency formatting, e.g. `11.426,80 €`.
-- **Date formatting:** `dd.MM.yyyy` for the invoice date and `MM/yyyy` for the service period.
+The existing framework-independent `InvoiceCalculationService` is the single calculation authority and produces `InvoiceData`. Filename and PDF rendering consume that data; no layer duplicates invoice/date/sequence calculations.
 
-## YAML Configuration and Sensitive Data
+## Filename
 
-All invoice issuer, recipient, and payment details must be configurable through YAML:
+Use the explicitly configured `invoice-generator.recipient.short-name`, never the legal recipient name. It must be a non-blank single word containing only Unicode letters and digits. The filename format is `{short-name}_YYYY_MM.pdf`, with a two-digit month; `ExampleCo` and November 2026 yield `ExampleCo_2026_11.pdf`. Invalid short names fail configuration validation; do not derive or sanitize one from the legal name.
 
-- **Issuer:** name, structured address (street, postal code, city, country), phone, email, VAT number.
-- **Recipient:** name, structured address (street, postal code, city, country), attention line, VAT number.
-- **Payment:** bank name, account holder, IBAN, BIC.
-- **Invoice description:** configurable contract description and contract date, stored in external local configuration. Do not include confidential contract values in tracked files. Prefix the description with the derived sequence and a period. Retain amount-block item index `1`.
-- **Defaults:** hourly rate (EUR 80.00), currency (EUR), VAT rate (20%).
+## Configuration and Security
 
-Keep all personal and business configuration exclusively in `~/.config/invoice-generator/application-local.yml`, outside version control, and protect it with `chmod 600 ~/.config/invoice-generator/application-local.yml`. Bind it using Spring Boot external configuration and `@ConfigurationProperties(prefix = "invoice-generator")`. Activate the `local` profile and add the expanded absolute configuration directory as an external location (for example, `SPRING_PROFILES_ACTIVE=local` and `SPRING_CONFIG_ADDITIONAL_LOCATION="file:$HOME/.config/invoice-generator/"`). Do not rely on Spring to expand a literal tilde. Require and validate company, recipient, payment, contract, and defaults properties at startup; fail fast if required values are missing or invalid. Hourly rate must be greater than zero with no more than two decimal places; VAT rate must be greater than zero and at most 1; currency must be EUR. Never put personal/business values in tracked files or examples. An edited hourly rate applies to the current invoice and need not persist.
+Bind required YAML properties under `invoice-generator` using `@ConfigurationProperties` and nested Jakarta validation. Groups are issuer, recipient (including short name), payment, contract, and defaults. Require complete structured addresses, mandatory contact/payment fields, non-blank IBAN and BIC, valid contract date, positive default hourly rate with no more than two decimal places, VAT greater than zero and at most 1, and currency EUR. The documented defaults are EUR 80.00, EUR currency, and 20% VAT.
 
-## Template and Delivery
+Keep actual personal and business information only in `~/.config/invoice-generator/application-local.yml`, outside version control, with mode `600`. Use the `local` profile and Spring Boot external configuration (`SPRING_CONFIG_ADDITIONAL_LOCATION="file:$HOME/.config/invoice-generator/"`). Required settings must fail validation at startup. Use synthetic values only in source, tests, tracked configuration, and documentation examples. Do not expose configuration or internal exceptions in API errors.
 
-Reproduce the layout documented in `INVOICE-TEMPLATE-ANALYSIS.md` as closely as possible: German language, A4 portrait, Noto Sans, and matching layout and spacing. That analysis is the sole retained visual/content-structure reference; do not add or retain the confidential source PDF. Retain amount-block item index `1` and the configured contract-date line. Render addresses without a country line, even though country remains a structured configuration property. Generate the PDF in the backend and return it as a browser download. Keep all assets local; the application must not require a network service.
+## PDF Template
+
+Reproduce `INVOICE-TEMPLATE-ANALYSIS.md`, the sole retained reference, as closely as measurements allow: German, A4 portrait, black on white, Noto Sans, analyzed layout and spacing. Use Thymeleaf and OpenHTMLtoPDF with locally bundled regular and bold fonts explicitly registered; no internet, external assets, or OS-font dependency. Render issuer, recipient, attention line, VAT numbers, invoice metadata, configured description/date, payment details, amounts, and footer. Keep configured address country available but omit the country line. Never render hours or hourly rate.
