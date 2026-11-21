@@ -171,6 +171,8 @@ class InvoiceControllerIntegrationTest {
             assertContains(text, "Beispielstadt");
             assertContains(text, "Example Recipient GmbH");
             assertContains(text, "TEST-IBAN-ONLY");
+            assertContains(text, "00000000");
+            assertContains(text, "EXAMPLE-ISSUER-VAT");
             assertContains(text, "ä");
             assertContains(text, "ü");
             assertContains(text, "ß");

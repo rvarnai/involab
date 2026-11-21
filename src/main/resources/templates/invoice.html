@@ -160,7 +160,7 @@
 
         .footer {
             position: fixed;
-            bottom: -2mm;
+            bottom: 4mm;
             left: 0;
             width: 100%;
             font-size: 8.5pt;
@@ -269,12 +269,12 @@
         <td colspan="3"><span class="footer-name" th:text="${company.name}">Example Company</span></td>
     </tr>
     <tr>
-        <td class="footer-main"><span class="footer-contact-item">Tel.: <span th:text="${company.phone}">00000000</span></span></td>
+        <td class="footer-main"><span class="footer-contact-item" th:text="|Tel.: ${company.phone}|">Tel.: 00000000</span></td>
         <td class="footer-label"><span class="footer-contact-item">Mail:</span></td>
         <td class="footer-email"><span class="footer-contact-item" th:text="${company.email}">company@example.invalid</span></td>
     </tr>
     <tr>
-        <td colspan="3"><span class="footer-uid">UID Nr.: <span th:text="${company.vatNumber}">EXAMPLE-VAT</span></span></td>
+        <td colspan="3"><span class="footer-uid" th:text="|UID Nr.: ${company.vatNumber}|">UID Nr.: EXAMPLE-VAT</span></td>
     </tr>
 </table>
 </body>
