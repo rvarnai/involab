@@ -26,7 +26,7 @@ The automated tests cover application context startup, the HTTP endpoint, respon
 
 ## Compatibility Notes
 
-Spring Boot 4.1.2 supports Java 25. The pinned OpenHTMLtoPDF project documentation does not specifically claim Java 25 test coverage; however, this configuration passed both Maven verification and the packaged-JAR endpoint check on Java 25. PDFBox is included as an application dependency because the OpenHTMLtoPDF PDFBox renderer needs it at runtime in the executable JAR.
+Spring Boot 4 supports Java 25. The pinned OpenHTMLtoPDF project documentation does not specifically claim Java 25 test coverage; however, this configuration passed both Maven verification and the packaged-JAR endpoint check on Java 25. PDFBox is included as an application dependency because the OpenHTMLtoPDF PDFBox renderer needs it at runtime in the executable JAR.
 
 ## Files Created or Updated for the Milestone
 

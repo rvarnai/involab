@@ -8,7 +8,7 @@ This milestone is a renderer proof of concept only. It does not implement React,
 
 ## Proposed Implementation
 
-1. **Create a standard Maven project.** Add a Java 25 compiler target and a Spring Boot parent/plugin version that explicitly supports Java 25. The implementation uses Spring Boot 4.1.2 and package `com.invoicegenerator`.
+1. **Create a standard Maven project.** Add a Java 25 compiler target and a Spring Boot parent/plugin version that explicitly supports Java 25. The implementation uses Spring Boot 4 and package `com.invoicegenerator`.
 2. **Add only required dependencies.** Use Spring Boot Web, Spring Boot Thymeleaf, OpenHTMLtoPDF’s PDFBox renderer, and Spring Boot Test. Add no database, frontend, or unrelated infrastructure dependencies.
 3. **Create the application and local server setting.** Add the `@SpringBootApplication` entry point and configure `server.address=127.0.0.1`.
 4. **Add the proof document.** Create a Thymeleaf page with A4 portrait print CSS, local Noto Sans regular/bold fonts, the heading `Rechnung`, and clearly labeled sample invoice number/date. Keep the CSS within OpenHTMLtoPDF’s supported subset and use no remote resources.
@@ -40,7 +40,7 @@ Keep rendering in one focused service; avoid introducing an invoice domain model
 
 ## Dependency and Compatibility Risks
 
-- **Spring Boot and Java 25:** Spring Boot 4.1.2's official system requirements include Java 25 (the supported range is Java 17 through 27) and Maven 3.6.3 or later. The project compiled, tested, and packaged with Java 25. [Spring Boot system requirements](https://docs.spring.io/spring-boot/system-requirements.html)
+- **Spring Boot and Java 25:** Spring Boot 4's official system requirements include Java 25 (the supported range is Java 17 through 27) and Maven 3.6.3 or later. The project compiled, tested, and packaged with Java 25. [Spring Boot system requirements](https://docs.spring.io/spring-boot/system-requirements.html)
 - **OpenHTMLtoPDF and Java 25:** the project describes itself as requiring Java 8 or later but lists OpenJDK 8, 11, and 17 early access as tested versions. Its documentation does not establish Java 25 test coverage. The integration tests and packaged-JAR endpoint check succeeded on Java 25, which validates this proof of concept with the pinned library version. [OpenHTMLtoPDF README](https://github.com/danfickle/openhtmltopdf)
 - **HTML/CSS support:** OpenHTMLtoPDF is not a browser and does not run JavaScript or support all modern layout features. Keep the proof page deliberately simple and confirm A4 sizing, font embedding, and text output from the generated PDF.
 - **Local fonts and licensing:** bundle regular and bold Noto Sans font files as resources, register them explicitly with the renderer, and retain the font license/attribution alongside the assets.

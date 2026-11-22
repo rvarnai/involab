@@ -66,6 +66,8 @@ mvn spring-boot:run
 
 For IntelliJ IDEA, create a Spring Boot run configuration for the application main class, set active profile `local`, and add `SPRING_CONFIG_ADDITIONAL_LOCATION=file:$HOME/.config/invoice-generator/` to its environment variables. Keep the configuration file outside the project.
 
+When running Maven from IntelliJ, its Maven runner must also be able to find `npm`. If `npm` works in a terminal but the Maven build reports `Cannot run program "npm"`, check its location with `command -v npm` in that terminal, then add the directory containing it to `PATH` in **Settings | Build, Execution, Deployment | Build Tools | Maven | Runner**. Alternatively, start IntelliJ from a terminal where Node.js is already on `PATH`. This is especially relevant when Node.js is managed by `nvm` or another shell-initialized version manager; the Spring Boot run configuration does not set the Maven runner's environment.
+
 ## Frontend development
 
 Install the locked frontend dependencies and run Vite:
