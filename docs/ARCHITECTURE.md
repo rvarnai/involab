@@ -2,18 +2,18 @@
 
 ## System context
 
-InvoLab is a single-user local application. A browser talks to a Spring Boot process bound to `127.0.0.1`; there is no remote service, database, authentication layer, or persistent invoice store.
+InvoLab is a single-user local application by default. Local runs bind to `127.0.0.1`; the Docker image can be configured for an unauthenticated Render demo that must use synthetic configuration. There is no database, authentication layer, or persistent invoice store.
 
 ```mermaid
 flowchart LR
-    Browser[Local browser]
+    Browser[Local or demo browser]
     UI[React + TypeScript UI]
     API[Spring Boot API]
     Coordinator[Invoice calculation coordinator]
     Engine[InvoiceCalculationService]
     Data[InvoiceData]
     PDF[Thymeleaf + OpenHTMLtoPDF renderer]
-    Config[External local YAML configuration]
+    Config[External YAML configuration]
     Fonts[Bundled Noto Sans fonts]
 
     Browser --> UI
@@ -73,15 +73,15 @@ The original supplied invoice PDF was deleted. [Invoice template analysis](INVOI
 
 ## Configuration and data handling
 
-The `local` profile reads business and banking configuration from `~/.config/involab/application-local.yml`, outside the repository. Startup validation requires issuer, recipient, payment, contract, and default groups. The recipient short name is an explicit setting restricted to Unicode letters and digits; it is not derived from the legal name. Protect the file with mode `600`.
+The `local` profile reads configuration from outside the repository. Local runs use `~/.config/involab/application-local.yml`; the Render container reads `/etc/secrets/application-local.yml`. Startup validation requires issuer, recipient, payment, contract, and default groups. The recipient short name is an explicit setting restricted to Unicode letters and digits; it is not derived from the legal name. Protect local files with mode `600`; use synthetic values in the public Render demo.
 
-Automated tests and tracked examples use synthetic values. The defaults and preview APIs intentionally omit sensitive configuration. The application does not persist invoices, calculations, or configuration to a database. See [the README](../README.md#local-configuration) for setup instructions.
+Automated tests and tracked examples use synthetic values. The defaults and preview APIs intentionally omit sensitive configuration. The application does not persist invoices, calculations, or configuration to a database. See [the README](../README.md#local-configuration) for local setup and [Docker and Render demo configuration](../README.md#docker-and-render-demo-configuration) for remote runtime settings.
 
 ## Build and runtime packaging
 
 The `frontend-maven-plugin` installs the project-pinned Node.js/npm versions under the ignored `.frontend-tools/` directory, then invokes `npm ci`, the Vite production build, and frontend tests at their configured lifecycle phases. This removes a system npm/PATH requirement for Maven builds; the first build needs network access to download the toolchain. Resource processing copies `frontend/dist` to `target/classes/static`; the Spring Boot Maven plugin packages those files in the executable JAR. Maven build-info metadata supplies the backend version and POM description to `GET /api/application-info`.
 
-The packaged application runs as one Spring Boot process and serves both frontend and API on `127.0.0.1:8080`. Node.js and npm are required for Maven's frontend build/test lifecycle, not for running the completed JAR.
+The packaged application runs as one Spring Boot process and serves both frontend and API on `127.0.0.1:8080` by default. `SERVER_ADDRESS` and `PORT` allow the container to bind to Render's network interface and assigned port without changing local defaults. Node.js and npm are required for Maven's frontend build/test lifecycle, not for running the completed JAR. GitHub Actions verifies builds, runs SonarCloud analysis, publishes tagged images to GHCR, and triggers the Render deploy hook.
 
 ## Project structure
 
@@ -101,8 +101,8 @@ docs/           # Requirements, architecture, process, roadmap, and milestones
 
 ## Constraints
 
-- The application is a local engineering showcase, not a production-ready commercial service.
-- The server binds to loopback; no deployment or remote access model is implemented.
-- There is no database, authentication, user management, invoice history, or cloud integration.
-- Business and banking details must remain in external local configuration.
+- The application is an engineering showcase, not a production-ready commercial service.
+- Local runs bind to loopback; the remote Render demo is unauthenticated and synthetic-data-only.
+- There is no database, authentication, user management, or invoice history.
+- Real business and banking details must remain in external local configuration and must never be supplied to the public demo.
 - PDF layout fidelity is constrained by the approximate measurements in the retained analysis.

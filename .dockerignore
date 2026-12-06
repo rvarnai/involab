@@ -1,0 +1,12 @@
+.git
+.github
+.idea
+.vscode
+target
+.frontend-tools/
+**/application-local.yml
+*.local.yml
+**/node_modules/
+**/dist/
+*.iml
+.DS_Store

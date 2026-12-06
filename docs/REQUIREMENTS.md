@@ -1,10 +1,10 @@
 # InvoLab Requirements and Implemented Behavior
 
-This document describes the current application contract and business rules. It is not a claim that InvoLab is production-ready. The project is a local engineering showcase; see the [README](../README.md) and [roadmap](ROADMAP.md) for scope and status.
+This document describes the current application contract and business rules. It is not a claim that InvoLab is production-ready. The project runs locally by default and supports an unauthenticated, synthetic-data-only Render demo; see the [README](../README.md) and [roadmap](ROADMAP.md) for scope and status.
 
 ## Scope and Runtime
 
-Generate one German PDF invoice from a fixed template. The application runs only on the local computer, binds to `127.0.0.1`, and uses Java 25, Spring Boot, Maven, React, TypeScript, Vite, npm, Thymeleaf, OpenHTMLtoPDF, and bundled Noto Sans fonts. The built frontend is packaged in the Spring Boot executable JAR. Do not add a database, cloud hosting, authentication, or invoice history.
+Generate one German PDF invoice from a fixed template. Local runs bind to `127.0.0.1`; the Docker image can be configured for a public Render demo that uses synthetic configuration only. The application uses Java 25, Spring Boot, Maven, React, TypeScript, Vite, npm, Thymeleaf, OpenHTMLtoPDF, and bundled Noto Sans fonts. The built frontend is packaged in the Spring Boot executable JAR. Do not add a database, authentication, or invoice history. Remote hosting does not imply production readiness or permission to use real business data.
 
 ## API and Inputs
 
@@ -38,11 +38,11 @@ Use the explicitly configured `involab.recipient.short-name`, never the legal re
 
 Bind required YAML properties under `involab` using `@ConfigurationProperties` and nested Jakarta validation. Groups are issuer, recipient (including short name), payment, contract (description, number, and date), and defaults. Require complete structured addresses, mandatory contact/payment fields, non-blank IBAN and BIC, non-blank contract description and number, valid contract date, positive default hourly rate with no more than two decimal places, VAT greater than zero and at most 1, and currency EUR. The documented defaults are EUR 80.00, EUR currency, and 20% VAT.
 
-Keep actual personal and business information only in `~/.config/involab/application-local.yml`, outside version control, with mode `600`. Use the `local` profile and Spring Boot external configuration (`SPRING_CONFIG_ADDITIONAL_LOCATION="file:$HOME/.config/involab/"`). Required settings must fail validation at startup. Use synthetic values only in source, tests, tracked configuration, and documentation examples. Do not expose configuration or internal exceptions in API errors.
+Keep actual local personal and business information only in `~/.config/involab/application-local.yml`, outside version control, with mode `600`. Use the `local` profile and Spring Boot external configuration (`SPRING_CONFIG_ADDITIONAL_LOCATION="file:$HOME/.config/involab/"`). The Render demo loads `/etc/secrets/application-local.yml`; it must contain synthetic values only. Required settings must fail validation at startup. Use synthetic values only in source, tests, tracked configuration, and documentation examples. Do not expose configuration or internal exceptions in API errors.
 
 ## Frontend
 
-During development, run Vite on `127.0.0.1:5173` with `/api` proxied to Spring Boot on `127.0.0.1:8080`. Maven runs npm install/build/test steps and copies the Vite output into the executable JAR. The packaged application serves both UI and API from one Spring Boot process on `127.0.0.1:8080`.
+During development, run Vite on `127.0.0.1:5173` with `/api` proxied to Spring Boot on `127.0.0.1:8080`. Maven runs npm install/build/test steps and copies the Vite output into the executable JAR. The packaged application defaults to `127.0.0.1:8080`; `SERVER_ADDRESS` and `PORT` can override the address and port for the Render container.
 
 ## PDF Template
 

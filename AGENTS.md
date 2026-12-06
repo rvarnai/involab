@@ -6,7 +6,7 @@ The Java application is under `src/main/java/at/rvarnai/involab`, organized into
 
 ## Build, Test, and Development Commands
 
-Use JDK 25 and Maven. Maven installs pinned Node.js/npm versions under the ignored `.frontend-tools/` directory for Maven build and test goals, so Maven does not require a system npm on its `PATH`. Direct frontend commands (`npm --prefix frontend test`, `npm --prefix frontend run build`, and `npm --prefix frontend run dev`) require Node.js and npm; `.nvmrc` selects the project Node.js version. `mvn test` runs frontend and backend tests; `mvn package` builds the executable JAR. Vite proxies `/api` to Spring Boot. Run the backend with the `local` profile and external configuration described in `README.md`. The PDF endpoint is `POST http://127.0.0.1:8080/api/invoices/pdf`. Run the documented checks before submitting changes; do not rely on IDE-only steps.
+Use JDK 25 and Maven. Maven installs pinned Node.js/npm versions under the ignored `.frontend-tools/` directory for Maven build and test goals, so Maven does not require a system npm on its `PATH`. Direct frontend commands (`npm --prefix frontend test`, `npm --prefix frontend run build`, and `npm --prefix frontend run dev`) require Node.js and npm; `.nvmrc` selects the project Node.js version. `mvn test` runs frontend and backend tests; `mvn package` builds the executable JAR. Vite proxies `/api` to Spring Boot. Run the backend with the `local` profile and external configuration described in `README.md`. The PDF endpoint is `POST http://127.0.0.1:8080/api/invoices/pdf`. GitHub Actions uses `./mvnw --batch-mode --no-transfer-progress clean verify`; run the documented checks before submitting changes and do not rely on IDE-only steps.
 
 ## Coding Style & Naming Conventions
 
@@ -22,4 +22,10 @@ There is no Git history to establish a commit message convention. Use concise im
 
 ## Security & Configuration
 
-Keep all personal and business configuration in `~/.config/involab/application-local.yml`, loaded with Spring Boot's `local` profile and external configuration support under the `involab` prefix. Protect it with mode 600 and ensure local YAML files are ignored by Git. Never commit the file or actual configuration values. Document setup with placeholders only. Do not log banking or personal configuration unnecessarily.
+Keep all personal and business configuration in `~/.config/involab/application-local.yml` for local runs, or in the externally mounted `/etc/secrets/application-local.yml` for the Render demo. Both use Spring Boot's `local` profile and the `involab` prefix. Protect local files with mode 600 and ensure configuration files remain ignored by Git and Docker. Never commit actual configuration values. The public Render demo must use synthetic values only because the application has no authentication. Do not log banking or personal configuration unnecessarily.
+
+## GitHub Actions and Deployment
+
+Workflows live under `.github/workflows/`. Keep action references pinned to full commit SHAs and job permissions limited to required operations. CI runs Maven verification and SonarCloud analysis; Sonar is skipped for fork pull requests where secrets are unavailable. The Sonar organization/project key belong in `pom.xml`, while `SONAR_TOKEN` is configured as a GitHub Actions secret. `GITHUB_TOKEN` is supplied by GitHub and its write permissions are declared in each workflow. Do not put secret values in workflow files or documentation.
+
+The release workflow publishes versioned Docker images to GHCR and triggers the configured Render deploy hook. The container defaults to loopback locally; Render must set `SERVER_ADDRESS=0.0.0.0` and provide its assigned `PORT`. The Render secret file must be readable by the non-root container user. Keep this deployment synthetic-only; remote access does not make the application suitable for real financial records.

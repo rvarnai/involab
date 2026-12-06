@@ -21,6 +21,14 @@
         <java.version>25</java.version>
         <openhtmltopdf.version>1.0.10</openhtmltopdf.version>
         <pdfbox.version>2.0.24</pdfbox.version>
+        <jacoco.plugin.version>0.8.16</jacoco.plugin.version>
+        <frontend.plugin.version>2.0.2</frontend.plugin.version>
+        <node.version>v26.13.1</node.version>
+        <npm.version>11.20.0</npm.version>
+
+        <sonar.organization>rvarnai</sonar.organization>
+        <sonar.projectKey>rvarnai_involab</sonar.projectKey>
+        <sonar.coverage.jacoco.xmlReportPaths>target/site/jacoco/jacoco.xml</sonar.coverage.jacoco.xmlReportPaths>
     </properties>
 
     <dependencies>
@@ -72,9 +80,28 @@
         </resources>
         <plugins>
             <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>${jacoco.plugin.version}</version>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>report</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
                 <groupId>com.github.eirslett</groupId>
                 <artifactId>frontend-maven-plugin</artifactId>
-                <version>2.0.2</version>
+                <version>${frontend.plugin.version}</version>
                 <configuration>
                     <workingDirectory>${project.basedir}/frontend</workingDirectory>
                     <installDirectory>${project.basedir}/.frontend-tools</installDirectory>
@@ -87,8 +114,8 @@
                             <goal>install-node-and-npm</goal>
                         </goals>
                         <configuration>
-                            <nodeVersion>v26.13.1</nodeVersion>
-                            <npmVersion>11.20.0</npmVersion>
+                            <nodeVersion>${node.version}</nodeVersion>
+                            <npmVersion>${npm.version}</npmVersion>
                         </configuration>
                     </execution>
                     <execution>

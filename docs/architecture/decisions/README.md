@@ -2,12 +2,15 @@
 
 ## Retrospective records
 
-The following records reconstruct decisions from existing milestone reports and implementation commits. Their dates identify the cited implementation commit dates, not necessarily when the original discussions or decisions took place. They do not reconstruct undocumented rationale or alternatives.
+Retrospective records cite milestone reports and implementation commits; their dates do not necessarily identify when the original discussions or decisions took place. New decisions use the date they are accepted. Records do not reconstruct undocumented rationale or alternatives.
 
-- [ADR 0001: Keep invoice calculations in one authoritative Java engine](0002-invoice-calculation-engine.md)
-- [ADR 0002: Keep business configuration external to the repository](0003-external-business-configuration.md)
-- [ADR 0003: Render invoice PDFs on the backend](0004-final-pdf-rendering.md)
-- [ADR 0004: Package the frontend with the Spring Boot application](0005-packaged-frontend.md)
+- [ADR 0001: Create proof-of-concept backend PDF rendering](0001-proof-of-concept-pdf-rendering.md)
+- [ADR 0002: Create the invoice calculation engine](0002-invoice-calculation-engine.md)
+- [ADR 0003: Keep business configuration external](0003-external-business-configuration.md)
+- [ADR 0004: Render invoice PDFs on the backend](0004-final-pdf-rendering.md)
+- [ADR 0005: Package the frontend with Spring Boot](0005-packaged-frontend.md)
+- [ADR 0006: Rebrand the project](0006-project-rebranding.md)
+- [ADR 0007: Add GitHub Actions CI/CD and a synthetic Render demo](0007-github-actions-delivery.md)
 
 [`docs/DECISIONS.md`](../../DECISIONS.md) remains the current implementation baseline. It describes constraints and behavior that are not necessarily architectural decisions with a recoverable historical rationale.
 

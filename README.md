@@ -3,9 +3,9 @@
 > **An AI-assisted full-stack engineering showcase.**
 > Not a production-ready product. An engineering journey, documented milestone by milestone.
 
-InvoLab is an AI-assisted full-stack engineering showcase exploring invoice generation, document rendering, software architecture, automated testing, and software delivery practices. It is also a local application that generates German A4 invoice PDFs from validated inputs and private local configuration.
+InvoLab is an AI-assisted full-stack engineering showcase exploring invoice generation, document rendering, software architecture, automated testing, and software delivery practices. It is a local application that generates German A4 invoice PDFs from validated inputs and external configuration. The repository also contains GitHub Actions workflows for CI, releases, and a synthetic-data Render demo.
 
-The project is a practical exploration, not a production-ready commercial product. It has no database, authentication, cloud service, remote deployment, or invoice history. The application binds to loopback (`127.0.0.1`) and expects a single local operator.
+The project is a practical exploration, not a production-ready commercial product. It has no database, authentication, multi-user access, or invoice history. Local runs bind to loopback (`127.0.0.1`) and expect a single operator. The remote demo is unauthenticated and must use synthetic configuration only; it is not suitable for real business or banking data.
 
 ## Project objectives
 
@@ -37,16 +37,16 @@ See [AI collaboration](docs/AI-COLLABORATION.md), the [engineering approach](doc
 - `InvoiceCalculationService` is the authoritative calculation engine. Preview and PDF generation share the Spring calculation coordinator.
 - `GET /api/invoices/defaults` exposes only the configured hourly rate, VAT rate, and currency. `GET /api/application-info` returns the Maven backend version and description for the footer. `POST /api/invoices/preview` returns backend-derived invoice fields and totals.
 - `POST /api/invoices/pdf` generates a German A4 portrait PDF using a fixed Thymeleaf template, OpenHTMLtoPDF, and locally bundled fonts.
-- Business, recipient, payment, and contract settings are loaded from an external local YAML file. Tests and tracked examples use synthetic data.
-- The packaged application serves the UI and API from one Spring Boot process on `127.0.0.1:8080`. During frontend development, Vite runs on `127.0.0.1:5173` and proxies `/api` requests.
+- Business, recipient, payment, and contract settings are loaded from an external YAML file: a local config file for local runs or a Render secret file for the demo. Tests and tracked examples use synthetic data.
+- Local packaged runs serve the UI and API from one Spring Boot process on `127.0.0.1:8080`. During frontend development, Vite runs on `127.0.0.1:5173` and proxies `/api` requests. The container supports a configurable bind address and port for the remote synthetic-data demo.
 
-The application has no database, authentication, cloud service, remote deployment, multi-user support, or invoice history. Localhost binding and external configuration do not make it suitable for handling production financial records without further security, privacy, operational, and legal review.
+The application has no database, authentication, multi-user support, or invoice history. Remote hosting with external configuration does not make it suitable for handling production financial records; real-data use requires separate security, privacy, operational, and legal review.
 
 ## Project status and roadmap
 
-Milestones 1–6 are recorded as completed in their reports. No active milestone plan or GitHub Actions workflow is present in the repository. Maven automates the local frontend/backend build and tests; this is not a hosted CI/CD or deployment pipeline.
+Milestones 1–7 are recorded as complete. Milestone 7 adds GitHub Actions CI, SonarCloud analysis, release automation, GHCR publishing, and the synthetic-data Render demo. The [milestone report](docs/milestones/MILESTONE7_REPORT.md) records the verification evidence and its limits.
 
-See the evidence-based [roadmap](docs/ROADMAP.md) for completed scope, work in progress, candidate improvements, and explicit non-goals.
+See the evidence-based [roadmap](docs/ROADMAP.md) for completed scope, future candidate improvements, and explicit non-goals.
 
 ## Requirements
 
@@ -168,9 +168,28 @@ java -jar target/involab-0.1.0-SNAPSHOT.jar
 
 Open <http://127.0.0.1:8080>.
 
-## CI/CD status
+## Docker and Render demo configuration
 
-There is currently no `.github/workflows/` directory, automated GitHub Actions workflow, release pipeline, or deployment automation. The Maven lifecycle provides local build/test automation only. Any future hosted CI should run the documented checks and avoid using real configuration data.
+The Docker image runs as a non-root user and loads the `local` profile from the externally supplied Render secret file:
+
+```text
+/etc/secrets/application-local.yml
+```
+
+Configure the Render service with that secret file, containing the same `involab` YAML structure shown under [Local configuration](#local-configuration), but synthetic values only. The image sets `SPRING_PROFILES_ACTIVE=local` and `SPRING_CONFIG_ADDITIONAL_LOCATION=file:/etc/secrets/`. Set `SERVER_ADDRESS=0.0.0.0`; Render supplies `PORT`, which the application uses. The container user is added to group `1000` so it can read Render-mounted secret files. `.dockerignore` excludes `application-local.yml` from the build context so the secret is not copied into the image.
+
+The service must use the versioned image published to `ghcr.io/rvarnai/involab`. Configure registry credentials in Render if the GHCR package is private. The public demo has no authentication: **never provide real issuer, recipient, banking, or contract data to it.**
+
+## CI/CD
+
+GitHub Actions workflows are under `.github/workflows/`:
+
+- **CI** runs on pushes and pull requests targeting `main`, and can be dispatched manually. It runs `./mvnw --batch-mode --no-transfer-progress clean verify`, including the Maven-managed frontend build and tests, then runs the SonarCloud quality gate. Sonar is skipped for fork pull requests, where repository secrets are unavailable. SonarCloud organization and project key are in `pom.xml`; configure the `SONAR_TOKEN` repository secret.
+- **Release preparation** is manually dispatched. It creates or reuses a release branch, updates the Maven version, verifies the build, and opens a review PR. After merging, push the matching `vX.Y.Z` tag.
+- **Release publishing** validates the tag against the POM and `main`, verifies the build, publishes versioned and `latest` images to GHCR, creates a GitHub Release, and triggers the Render deploy hook.
+- **Next development version** runs after a successful release, calculates the requested next version, verifies it, and creates or reuses its PR.
+
+`GITHUB_TOKEN` is provided automatically by GitHub Actions; each workflow declares the required permissions. Enable GitHub Actions permission to create pull requests in repository settings. Configure `RENDER_DEPLOY_HOOK_URL` as a GitHub Actions secret. No GitHub secrets are needed on a developer machine. Hosted workflow execution and the Render service still require maintainer-side setup and verification.
 
 ## Documentation map
 
@@ -178,7 +197,7 @@ There is currently no `.github/workflows/` directory, automated GitHub Actions w
 - [Requirements](docs/REQUIREMENTS.md) — implemented API and invoice behavior constraints.
 - [Decision baseline](docs/DECISIONS.md) and [ADR guidance](docs/architecture/decisions/README.md).
 - [AI collaboration](docs/AI-COLLABORATION.md) and [engineering approach](docs/ENGINEERING-APPROACH.md).
-- [Roadmap](docs/ROADMAP.md) — current status and uncommitted candidate improvements.
+- [Roadmap](docs/ROADMAP.md) — current status, future improvements, and non-goals.
 - [Invoice template analysis](docs/INVOICE-TEMPLATE-ANALYSIS.md) — retained layout reference; the original supplied PDF was deleted.
 - [Milestones](docs/milestones/README.md) — plans, historical reports, and a report template.
 

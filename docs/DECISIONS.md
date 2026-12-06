@@ -4,7 +4,7 @@ This document records current architectural constraints reflected in the impleme
 
 ## Local application scope
 
-Use Java 25, Spring Boot, Maven, React, TypeScript, Vite, npm, Thymeleaf, and OpenHTMLtoPDF in one local process bound to `127.0.0.1`. Vite proxies to Spring Boot during development; Maven packages the built frontend assets into the executable JAR. No database, cloud hosting, authentication, or invoice history is required.
+Use Java 25, Spring Boot, Maven, React, TypeScript, Vite, npm, Thymeleaf, and OpenHTMLtoPDF. Local runs bind to `127.0.0.1`; the Docker image supports an unauthenticated Render demo using synthetic configuration only. Vite proxies to Spring Boot during development; Maven packages the built frontend assets into the executable JAR. No database, authentication, or invoice history is implemented, and remote hosting is not production deployment.
 
 ## API contract
 
@@ -18,7 +18,7 @@ The defaults API exposes only hourly rate, VAT rate, and currency. The preview A
 
 ## Configuration and filename
 
-Bind external settings using `@ConfigurationProperties(prefix = "involab")` with nested Jakarta validation. Keep real issuer, recipient, payment, and contract values only in `~/.config/involab/application-local.yml`, loaded with Spring's `local` profile and external config support; protect it with mode 600. Tracked examples/tests must be synthetic. Recipient `short-name` is a separate required setting, never derived from the legal name, and accepts only Unicode letters and digits. Filename format is `{short-name}_YYYY_MM.pdf`; e.g. `ExampleCo_2026_11.pdf`. Reject invalid names; do not sanitize or silently alter them.
+Bind external settings using `@ConfigurationProperties(prefix = "involab")` with nested Jakarta validation. Keep real issuer, recipient, payment, and contract values only in `~/.config/involab/application-local.yml`, loaded with Spring's `local` profile and external config support; protect it with mode 600. The Render demo reads `/etc/secrets/application-local.yml` and must use synthetic values only. Tracked examples/tests must also be synthetic. Recipient `short-name` is a separate required setting, never derived from the legal name, and accepts only Unicode letters and digits. Filename format is `{short-name}_YYYY_MM.pdf`; e.g. `ExampleCo_2026_11.pdf`. Reject invalid names; do not sanitize or silently alter them.
 
 ## PDF rendering
 

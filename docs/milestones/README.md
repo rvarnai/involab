@@ -6,6 +6,8 @@ References in older documents to a “production build” describe frontend buil
 
 The Milestone 5 plan/report describe the Maven frontend integration as it existed at that milestone. Milestone 6 replaces its system-`npm` invocation with Maven-managed Node.js/npm; the root README and architecture document describe the current setup.
 
+Milestone 7 adds GitHub Actions, SonarCloud, GHCR, and Render deployment configuration and is recorded as complete. Its report distinguishes local checks from hosted behavior and avoids claiming checks that were not run in the recorded environment.
+
 | Milestone | Plan | Report | Recorded status |
 | --- | --- | --- | --- |
 | 1 — Spring Boot PDF proof of concept | [Plan](MILESTONE1_PLAN.md) | [Report](MILESTONE1_REPORT.md) | Complete |
@@ -14,8 +16,9 @@ The Milestone 5 plan/report describe the Maven frontend integration as it existe
 | 4 — Invoice PDF generation | [Plan](MILESTONE4_PLAN.md) | [Report](MILESTONE4_REPORT.md) | Complete |
 | 5 — React frontend | [Plan](MILESTONE5_PLAN.md) | [Report](MILESTONE5_REPORT.md) | Complete |
 | 6 — InvoLab identity, footer metadata, build portability, and documentation | [Plan](MILESTONE6_PLAN.md) | [Report](MILESTONE6_REPORT.md) | Complete |
+| 7 — GitHub Actions CI/CD and synthetic Render demo | [Plan](MILESTONE7_PLAN.md) | [Report](MILESTONE7_REPORT.md) | Complete |
 
-No active implementation milestone is identified in the repository. See the [roadmap](../ROADMAP.md) for the current project status.
+See the [roadmap](../ROADMAP.md) for current project status and remaining verification.
 
 ## Future report template
 
