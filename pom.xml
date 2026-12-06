@@ -13,7 +13,7 @@
 
     <groupId>at.rvarnai</groupId>
     <artifactId>involab</artifactId>
-    <version>0.1.0-SNAPSHOT</version>
+    <version>0.1.0</version>
     <name>involab</name>
     <description>AI-assisted full-stack engineering showcase exploring invoice generation, document rendering, and automated software delivery</description>
 
