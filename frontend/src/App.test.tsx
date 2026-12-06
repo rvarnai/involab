@@ -1,9 +1,14 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, vi } from "vitest";
+import packageJson from "../package.json";
 import App from "./App";
 
 const defaults = { hourlyRate: "80.00", vatRate: "0.20", currency: "EUR" };
+const applicationInfo = {
+  backendVersion: "0.1.0-SNAPSHOT",
+  description: "AI-assisted full-stack engineering showcase exploring invoice generation, document rendering, and automated software delivery",
+};
 const preview = {
   invoiceNumber: "20260011",
   sequenceNumber: 11,
@@ -22,7 +27,12 @@ afterEach(() => {
 
 function successfulApiFetch(): typeof fetch {
   return vi.fn((input: RequestInfo | URL) => {
-    const body = String(input).endsWith("/defaults") ? defaults : preview;
+    const url = String(input);
+    const body = url.endsWith("/application-info")
+      ? applicationInfo
+      : url.endsWith("/defaults")
+        ? defaults
+        : preview;
     return Promise.resolve(new Response(JSON.stringify(body), {
       status: 200,
       headers: { "Content-Type": "application/json" },
@@ -31,9 +41,32 @@ function successfulApiFetch(): typeof fetch {
 }
 
 describe("frontend shell", () => {
-  it("renders the invoice page heading", () => {
+  it("renders the invoice page heading", async () => {
+    vi.stubGlobal("fetch", successfulApiFetch());
     render(<App />);
     expect(screen.getByRole("heading", { name: "Rechnung erstellen" })).toBeInTheDocument();
+    await Promise.all([
+      screen.findByText(applicationInfo.description),
+      screen.findByLabelText("Jahr"),
+    ]);
+  });
+
+  it("renders the application footer with repository and build version", async () => {
+    vi.stubGlobal("fetch", successfulApiFetch());
+    render(<App />);
+
+    expect(screen.getByText("InvoLab", { selector: "strong" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "GitHub Repository" })).toHaveAttribute(
+      "href",
+      "https://github.com/rvarnai/involab",
+    );
+    await Promise.all([
+      screen.findByText(applicationInfo.description),
+      screen.findByLabelText("Jahr"),
+    ]);
+    expect(screen.getByText(
+      `© ${new Date().getFullYear()} Robert Varnai | InvoLab | Frontend ${packageJson.version} | Backend ${applicationInfo.backendVersion}`,
+    )).toBeInTheDocument();
   });
 
   it("loads defaults and selects the current local year and month", async () => {
@@ -78,7 +111,11 @@ describe("frontend shell", () => {
 
   it("shows a concise API preview error", async () => {
     vi.stubGlobal("fetch", vi.fn((input: RequestInfo | URL) => {
-      if (String(input).endsWith("/defaults")) {
+      const url = String(input);
+      if (url.endsWith("/application-info")) {
+        return Promise.resolve(new Response(JSON.stringify(applicationInfo), { status: 200 }));
+      }
+      if (url.endsWith("/defaults")) {
         return Promise.resolve(new Response(JSON.stringify(defaults), { status: 200 }));
       }
       return Promise.resolve(new Response(JSON.stringify({
@@ -97,6 +134,9 @@ describe("frontend shell", () => {
     const user = userEvent.setup();
     const mockFetch = vi.fn((input: RequestInfo | URL) => {
       const url = String(input);
+      if (url.endsWith("/application-info")) {
+        return Promise.resolve(new Response(JSON.stringify(applicationInfo), { status: 200 }));
+      }
       if (url.endsWith("/defaults")) {
         return Promise.resolve(new Response(JSON.stringify(defaults), { status: 200 }));
       }

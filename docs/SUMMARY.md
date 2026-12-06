@@ -1,9 +1,7 @@
-# Project Summary
+# Project at a glance
 
-The application is a local Java 25/Spring Boot service that serves a React + TypeScript frontend and generates one German A4 invoice PDF from a fixed Thymeleaf template. `POST /api/invoices/pdf` validates inputs and returns a PDF attachment. The defaults and preview APIs expose only safe values; preview and PDF generation share the backend calculation coordinator.
+InvoLab is a local Java 25/Spring Boot application with a React + TypeScript frontend. It generates German A4 invoice PDFs using a fixed Thymeleaf template and OpenHTMLtoPDF. The framework-independent `InvoiceCalculationService` is the authoritative source for invoice-derived fields and financial totals.
 
-`InvoiceCalculationService` remains framework-independent and is the single source for `InvoiceData` calculations. The PDF renderer combines that data with validated external issuer, recipient, payment, and contract configuration, formats German dates and amounts, and uses bundled Noto Sans fonts. React only validates and formats backend values. Maven builds the Vite frontend into the executable JAR; the JAR serves the UI and API on `127.0.0.1:8080`. The generated file uses the explicitly configured recipient short name, such as `ExampleCo_2026_11.pdf`.
+The app reads business details from an external local YAML file, binds to `127.0.0.1`, and has no database, authentication, cloud service, or invoice history. It is an engineering showcase, not a production-ready commercial product.
 
-Real personal and business settings belong only in `~/.config/invoice-generator/application-local.yml`, loaded with Spring's `local` profile and external configuration support. Protect it with mode 600. Source, tests, and tracked examples use synthetic data only. The original invoice PDF is deleted; `INVOICE-TEMPLATE-ANALYSIS.md` is the sole retained layout specification.
-
-See [REQUIREMENTS.md](REQUIREMENTS.md), [ARCHITECTURE.md](ARCHITECTURE.md), [DECISIONS.md](DECISIONS.md), [INVOICE-TEMPLATE-ANALYSIS.md](INVOICE-TEMPLATE-ANALYSIS.md), [the Milestone 4 report](milestones/MILESTONE4_REPORT.md), and [the Milestone 5 report](milestones/MILESTONE5_REPORT.md).
+Milestones 1–6 are documented as complete. There is no active milestone plan or GitHub Actions workflow in the repository. For commands and configuration, start at the [README](../README.md); for current implementation detail, see [architecture](ARCHITECTURE.md), [requirements](REQUIREMENTS.md), and [roadmap](ROADMAP.md).

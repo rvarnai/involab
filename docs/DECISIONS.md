@@ -1,12 +1,14 @@
-# Architecture Decisions
+# Current Architecture Decision Baseline
+
+This document records current architectural constraints reflected in the implementation and milestone documentation. It is not a chronological Architecture Decision Record (ADR) log. The [retrospective ADRs](architecture/decisions/README.md) capture only decisions supported by milestone reports and implementation commits; their dates are commit dates, not claims about when the original decisions were made.
 
 ## Local application scope
 
-Use Java 25, Spring Boot, Maven, React, TypeScript, Vite, npm, Thymeleaf, and OpenHTMLtoPDF in one local process bound to `127.0.0.1`. Vite proxies to Spring Boot during development; Maven packages the production frontend assets into the executable JAR. No database, cloud hosting, authentication, or invoice history is required.
+Use Java 25, Spring Boot, Maven, React, TypeScript, Vite, npm, Thymeleaf, and OpenHTMLtoPDF in one local process bound to `127.0.0.1`. Vite proxies to Spring Boot during development; Maven packages the built frontend assets into the executable JAR. No database, cloud hosting, authentication, or invoice history is required.
 
 ## API contract
 
-Replace the proof endpoint with `POST /api/invoices/pdf`, accepting JSON fields `year`, `month`, `hours`, and optional nullable `hourlyRate`. Year is limited to 2025–2050; month to 1–12; hours to 0–184 and two decimal places; an override rate must be at least EUR 0.01 and have at most two decimals. Omitted/null rate uses the configured default. VAT always comes from configuration. Invalid/malformed requests return concise HTTP 400 `application/problem+json`; unexpected generation failures return generic HTTP 500.
+The current PDF endpoint is `POST /api/invoices/pdf`, accepting JSON fields `year`, `month`, `hours`, and optional nullable `hourlyRate`. Year is limited to 2025–2050; month to 1–12; hours to 0–184 and two decimal places; an override rate must be at least EUR 0.01 and have at most two decimals. Omitted/null rate uses the configured default. VAT always comes from configuration. Invalid/malformed requests return concise HTTP 400 `application/problem+json`; unexpected generation failures return generic HTTP 500.
 
 ## Calculation ownership
 
@@ -16,7 +18,7 @@ The defaults API exposes only hourly rate, VAT rate, and currency. The preview A
 
 ## Configuration and filename
 
-Bind external settings using `@ConfigurationProperties(prefix = "invoice-generator")` with nested Jakarta validation. Keep real issuer, recipient, payment, and contract values only in `~/.config/invoice-generator/application-local.yml`, loaded with Spring's `local` profile and external config support; protect it with mode 600. Tracked examples/tests must be synthetic. Recipient `short-name` is a separate required setting, never derived from the legal name, and accepts only Unicode letters and digits. Filename format is `{short-name}_YYYY_MM.pdf`; e.g. `ExampleCo_2026_11.pdf`. Reject invalid names; do not sanitize or silently alter them.
+Bind external settings using `@ConfigurationProperties(prefix = "involab")` with nested Jakarta validation. Keep real issuer, recipient, payment, and contract values only in `~/.config/involab/application-local.yml`, loaded with Spring's `local` profile and external config support; protect it with mode 600. Tracked examples/tests must be synthetic. Recipient `short-name` is a separate required setting, never derived from the legal name, and accepts only Unicode letters and digits. Filename format is `{short-name}_YYYY_MM.pdf`; e.g. `ExampleCo_2026_11.pdf`. Reject invalid names; do not sanitize or silently alter them.
 
 ## PDF rendering
 

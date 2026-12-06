@@ -4,6 +4,11 @@ export interface InvoiceDefaults {
   currency: string;
 }
 
+export interface ApplicationInfo {
+  backendVersion: string;
+  description: string;
+}
+
 export interface InvoicePreviewRequest {
   year: number;
   month: number;

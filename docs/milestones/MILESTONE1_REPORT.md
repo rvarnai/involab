@@ -28,22 +28,21 @@ The automated tests cover application context startup, the HTTP endpoint, respon
 
 Spring Boot 4 supports Java 25. The pinned OpenHTMLtoPDF project documentation does not specifically claim Java 25 test coverage; however, this configuration passed both Maven verification and the packaged-JAR endpoint check on Java 25. PDFBox is included as an application dependency because the OpenHTMLtoPDF PDFBox renderer needs it at runtime in the executable JAR.
 
-## Files Created or Updated for the Milestone
+## Files Created or Updated
 
-- `../../.gitignore`
-- `../../pom.xml`
-- `../../README.md`
-- `../../AGENTS.md`
-- `../SUMMARY.md`
-- `MILESTONE1_PLAN.md`
-- `../../src/main/java/com/invoicegenerator/InvoiceGeneratorApplication.java`
-- `../../src/main/java/com/invoicegenerator/pdf/PdfProofController.java`
-- `../../src/main/java/com/invoicegenerator/pdf/PdfProofService.java`
-- `../../src/main/resources/application.yml`
-- `../../src/main/resources/templates/invoice-proof.html`
-- `../../src/main/resources/fonts/NotoSans-Regular.ttf`
-- `../../src/main/resources/fonts/NotoSans-Bold.ttf`
-- `../../src/main/resources/fonts/OFL.txt`
-- `../../src/test/java/com/invoicegenerator/pdf/PdfProofEndpointTest.java`
-
-This report is saved as `docs/REPORT_MILESTONE1.md`.
+- `.gitignore`
+- `pom.xml`
+- `README.md`
+- `AGENTS.md`
+- `SUMMARY.md`
+- `src/main/java/com/invoicegenerator/InvoiceGeneratorApplication.java`
+- `src/main/java/com/invoicegenerator/pdf/PdfProofController.java`
+- `src/main/java/com/invoicegenerator/pdf/PdfProofService.java`
+- `src/main/resources/application.yml`
+- `src/main/resources/templates/invoice-proof.html`
+- `src/main/resources/fonts/NotoSans-Regular.ttf`
+- `src/main/resources/fonts/NotoSans-Bold.ttf`
+- `src/main/resources/fonts/OFL.txt`
+- `src/test/java/com/invoicegenerator/pdf/PdfProofEndpointTest.java`
+- `docs/milestones/MILESTONE1_PLAN.md`
+- `docs/milestones/MILESTONE1_REPORT.md` — this report.

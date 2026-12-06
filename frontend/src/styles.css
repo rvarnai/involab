@@ -224,3 +224,50 @@ h1 {
   margin-bottom: 0;
   color: #52677c;
 }
+
+.app-footer {
+  margin-top: 3rem;
+  padding: 1.5rem 1rem;
+  border-top: 1px solid #ddd;
+  color: #777;
+  font-size: 0.85rem;
+  text-align: center;
+}
+
+.footer-content {
+  max-width: 53.125rem;
+  margin: 0 auto;
+}
+
+.footer-brand {
+  margin-bottom: 0.75rem;
+}
+
+.footer-brand strong {
+  display: block;
+  margin-bottom: 0.25rem;
+  color: #24476b;
+  font-size: 1.1em;
+}
+
+.footer-brand span {
+  color: #888;
+}
+
+.footer-links {
+  margin-bottom: 0.75rem;
+}
+
+.footer-links a {
+  color: #315f8c;
+  text-decoration: none;
+}
+
+.footer-links a:hover {
+  text-decoration: underline;
+}
+
+.footer-copyright {
+  color: #999;
+  font-size: 0.9em;
+}

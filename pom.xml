@@ -11,11 +11,11 @@
         <relativePath/>
     </parent>
 
-    <groupId>com.invoicegenerator</groupId>
-    <artifactId>invoice-generator</artifactId>
+    <groupId>at.rvarnai</groupId>
+    <artifactId>involab</artifactId>
     <version>0.1.0-SNAPSHOT</version>
-    <name>invoice-generator</name>
-    <description>Local invoice generator with React frontend and PDF generation</description>
+    <name>involab</name>
+    <description>AI-assisted full-stack engineering showcase exploring invoice generation, document rendering, and automated software delivery</description>
 
     <properties>
         <java.version>25</java.version>
@@ -72,51 +72,53 @@
         </resources>
         <plugins>
             <plugin>
-                <groupId>org.codehaus.mojo</groupId>
-                <artifactId>exec-maven-plugin</artifactId>
-                <version>3.7.0</version>
+                <groupId>com.github.eirslett</groupId>
+                <artifactId>frontend-maven-plugin</artifactId>
+                <version>2.0.2</version>
+                <configuration>
+                    <workingDirectory>${project.basedir}/frontend</workingDirectory>
+                    <installDirectory>${project.basedir}/.frontend-tools</installDirectory>
+                </configuration>
                 <executions>
+                    <execution>
+                        <id>install-node-and-npm</id>
+                        <phase>generate-resources</phase>
+                        <goals>
+                            <goal>install-node-and-npm</goal>
+                        </goals>
+                        <configuration>
+                            <nodeVersion>v26.13.1</nodeVersion>
+                            <npmVersion>11.20.0</npmVersion>
+                        </configuration>
+                    </execution>
                     <execution>
                         <id>frontend-npm-ci</id>
                         <phase>generate-resources</phase>
                         <goals>
-                            <goal>exec</goal>
+                            <goal>npm</goal>
                         </goals>
                         <configuration>
-                            <executable>npm</executable>
-                            <workingDirectory>${project.basedir}/frontend</workingDirectory>
-                            <arguments>
-                                <argument>ci</argument>
-                            </arguments>
+                            <arguments>ci</arguments>
                         </configuration>
                     </execution>
                     <execution>
                         <id>frontend-build</id>
                         <phase>generate-resources</phase>
                         <goals>
-                            <goal>exec</goal>
+                            <goal>npm</goal>
                         </goals>
                         <configuration>
-                            <executable>npm</executable>
-                            <workingDirectory>${project.basedir}/frontend</workingDirectory>
-                            <arguments>
-                                <argument>run</argument>
-                                <argument>build</argument>
-                            </arguments>
+                            <arguments>run build</arguments>
                         </configuration>
                     </execution>
                     <execution>
                         <id>frontend-tests</id>
                         <phase>generate-test-resources</phase>
                         <goals>
-                            <goal>exec</goal>
+                            <goal>npm</goal>
                         </goals>
                         <configuration>
-                            <executable>npm</executable>
-                            <workingDirectory>${project.basedir}/frontend</workingDirectory>
-                            <arguments>
-                                <argument>test</argument>
-                            </arguments>
+                            <arguments>test</arguments>
                         </configuration>
                     </execution>
                 </executions>
@@ -124,6 +126,19 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>build-info</id>
+                        <goals>
+                            <goal>build-info</goal>
+                        </goals>
+                        <configuration>
+                            <additionalProperties>
+                                <description>${project.description}</description>
+                            </additionalProperties>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
         </plugins>
     </build>

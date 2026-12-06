@@ -1,4 +1,18 @@
-import { InvoiceApiError, type InvoiceDefaults, type InvoicePreview, type InvoicePreviewRequest } from "./types";
+import {
+  InvoiceApiError,
+  type ApplicationInfo,
+  type InvoiceDefaults,
+  type InvoicePreview,
+  type InvoicePreviewRequest,
+} from "./types";
+
+export async function getApplicationInfo(signal?: AbortSignal): Promise<ApplicationInfo> {
+  const response = await fetch("/api/application-info", { signal });
+  if (!response.ok) {
+    throw await toApiError(response, "Die Anwendungsinformationen konnten nicht geladen werden.");
+  }
+  return (await response.json()) as ApplicationInfo;
+}
 
 export async function getInvoiceDefaults(signal?: AbortSignal): Promise<InvoiceDefaults> {
   const response = await fetch("/api/invoices/defaults", { signal });

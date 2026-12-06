@@ -1,13 +1,22 @@
 import { useCallback, useEffect, useState } from "react";
-import { downloadInvoicePdf, getInvoiceDefaults, previewInvoice } from "./api/invoiceApi";
+import { downloadInvoicePdf, getApplicationInfo, getInvoiceDefaults, previewInvoice } from "./api/invoiceApi";
 import { savePdf } from "./api/savePdf";
 import { InvoiceApiError } from "./api/types";
-import type { InvoiceDefaults, InvoiceFormValues, InvoicePreview as InvoicePreviewData, InvoicePreviewRequest } from "./api/types";
+import type {
+  ApplicationInfo,
+  InvoiceDefaults,
+  InvoiceFormValues,
+  InvoicePreview as InvoicePreviewData,
+  InvoicePreviewRequest,
+} from "./api/types";
+import packageJson from "../package.json";
 import InvoiceForm from "./components/InvoiceForm";
 import InvoicePreview from "./components/InvoicePreview";
 import { validateInvoiceValues } from "./validation/invoiceValidation";
 
 export default function App() {
+  const [applicationInfo, setApplicationInfo] = useState<ApplicationInfo>();
+  const [applicationInfoError, setApplicationInfoError] = useState<string>();
   const [defaults, setDefaults] = useState<InvoiceDefaults>();
   const [loadError, setLoadError] = useState<string>();
   const [formState, setFormState] = useState<{ values: InvoiceFormValues; valid: boolean }>();
@@ -19,6 +28,15 @@ export default function App() {
 
   useEffect(() => {
     const controller = new AbortController();
+    getApplicationInfo(controller.signal)
+      .then(setApplicationInfo)
+      .catch((error: unknown) => {
+        if (!controller.signal.aborted) {
+          setApplicationInfoError(error instanceof Error
+            ? error.message
+            : "Die Anwendungsinformationen konnten nicht geladen werden.");
+        }
+      });
     getInvoiceDefaults(controller.signal)
       .then(setDefaults)
       .catch((error: unknown) => {
@@ -83,32 +101,52 @@ export default function App() {
   }, [defaults, formState]);
 
   return (
-    <main className="app-shell">
-      <section className="panel" aria-labelledby="page-title">
-        <p className="eyebrow">Lokale Rechnungsstellung</p>
-        <h1 id="page-title">Rechnung erstellen</h1>
-        <p className="intro">Rechnungsdaten werden lokal verarbeitet.</p>
-        {loadError && <p className="page-error" role="alert">{loadError}</p>}
-        {!defaults && !loadError && <p role="status">Lade Einstellungen …</p>}
-        {defaults && (
-          <>
-            <InvoiceForm
-              defaults={defaults}
-              generating={generating}
-              onGenerate={handleGenerate}
-              onValuesChange={handleValuesChange}
-            />
-            {downloadError && <p className="page-error" role="alert">{downloadError}</p>}
-            <InvoicePreview
-              preview={preview}
-              loading={previewLoading}
-              error={previewError}
-              showAmounts={Boolean(formState?.valid)}
-            />
-          </>
-        )}
-      </section>
-    </main>
+    <>
+      <main className="app-shell">
+        <section className="panel" aria-labelledby="page-title">
+          <p className="eyebrow">Lokale Rechnungsstellung</p>
+          <h1 id="page-title">Rechnung erstellen</h1>
+          <p className="intro">Rechnungsdaten werden lokal verarbeitet.</p>
+          {loadError && <p className="page-error" role="alert">{loadError}</p>}
+          {!defaults && !loadError && <p role="status">Lade Einstellungen …</p>}
+          {defaults && (
+            <>
+              <InvoiceForm
+                defaults={defaults}
+                generating={generating}
+                onGenerate={handleGenerate}
+                onValuesChange={handleValuesChange}
+              />
+              {downloadError && <p className="page-error" role="alert">{downloadError}</p>}
+              <InvoicePreview
+                preview={preview}
+                loading={previewLoading}
+                error={previewError}
+                showAmounts={Boolean(formState?.valid)}
+              />
+            </>
+          )}
+        </section>
+      </main>
+      <footer className="app-footer">
+        <div className="footer-content">
+          <div className="footer-brand">
+            <strong>InvoLab</strong>
+            {applicationInfo && <span>{applicationInfo.description}</span>}
+          </div>
+          <div className="footer-links">
+            <a href="https://github.com/rvarnai/involab" target="_blank" rel="noopener noreferrer">
+              GitHub Repository
+            </a>
+          </div>
+          <div className="footer-copyright">
+            &copy; {new Date().getFullYear()} Robert Varnai | InvoLab | Frontend {packageJson.version}
+            {applicationInfo && ` | Backend ${applicationInfo.backendVersion}`}
+          </div>
+          {applicationInfoError && <p className="page-error" role="alert">{applicationInfoError}</p>}
+        </div>
+      </footer>
+    </>
   );
 }
 

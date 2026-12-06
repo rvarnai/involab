@@ -2,11 +2,11 @@
 
 ## Project Structure & Module Organization
 
-The Java application is under `src/main/java/com/invoicegenerator/`, organized into `config/`, `invoice/`, `pdf/`, and `web/`. The React + TypeScript frontend is under `frontend/`; Vite builds it into `frontend/dist`, which Maven copies into the Spring Boot static resources. The fixed Thymeleaf invoice template, server settings, bundled Noto Sans fonts, and font license are under `src/main/resources/`. Automated tests are under `src/test/java/` and `frontend/src/`.
+The Java application is under `src/main/java/at/rvarnai/involab`, organized into `config/`, `invoice/`, `pdf/`, and `web/`. The React + TypeScript frontend is under `frontend/`; Vite builds it into `frontend/dist`, which Maven copies into the Spring Boot static resources. The fixed Thymeleaf invoice template, server settings, bundled Noto Sans fonts, and font license are under `src/main/resources/`. Automated tests are under `src/test/java/` and `frontend/src/`.
 
 ## Build, Test, and Development Commands
 
-Use JDK 25, Maven, Node.js, and npm. Run `npm --prefix frontend test` for frontend tests, `npm --prefix frontend run build` for the frontend build, `mvn test` for frontend and backend tests, and `mvn package` to build the executable JAR. For frontend development run `npm --prefix frontend run dev`; Vite proxies `/api` to Spring Boot. Run the backend with the `local` profile and external configuration described in `README.md`. The PDF endpoint is `POST http://127.0.0.1:8080/api/invoices/pdf`. Run the documented checks before submitting changes; do not rely on IDE-only steps.
+Use JDK 25 and Maven. Maven installs pinned Node.js/npm versions under the ignored `.frontend-tools/` directory for Maven build and test goals, so Maven does not require a system npm on its `PATH`. Direct frontend commands (`npm --prefix frontend test`, `npm --prefix frontend run build`, and `npm --prefix frontend run dev`) require Node.js and npm; `.nvmrc` selects the project Node.js version. `mvn test` runs frontend and backend tests; `mvn package` builds the executable JAR. Vite proxies `/api` to Spring Boot. Run the backend with the `local` profile and external configuration described in `README.md`. The PDF endpoint is `POST http://127.0.0.1:8080/api/invoices/pdf`. Run the documented checks before submitting changes; do not rely on IDE-only steps.
 
 ## Coding Style & Naming Conventions
 
@@ -22,4 +22,4 @@ There is no Git history to establish a commit message convention. Use concise im
 
 ## Security & Configuration
 
-Keep all personal and business configuration in `~/.config/invoice-generator/application-local.yml`, loaded with Spring Boot's `local` profile and external configuration support under the `invoice-generator` prefix. Protect it with mode 600 and ensure local YAML files are ignored by Git. Never commit the file or actual configuration values. Document setup with placeholders only. Do not log banking or personal configuration unnecessarily.
+Keep all personal and business configuration in `~/.config/involab/application-local.yml`, loaded with Spring Boot's `local` profile and external configuration support under the `involab` prefix. Protect it with mode 600 and ensure local YAML files are ignored by Git. Never commit the file or actual configuration values. Document setup with placeholders only. Do not log banking or personal configuration unnecessarily.
