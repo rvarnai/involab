@@ -1,11 +1,21 @@
 # InvoLab
 
+![CI](https://github.com/rvarnai/involab/actions/workflows/ci.yml/badge.svg)
+[![Quality gate status](https://sonarcloud.io/api/project_badges/measure?project=rvarnai_involab&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=rvarnai_involab)
+[![Latest Release](https://img.shields.io/github/v/release/rvarnai/involab)](https://github.com/rvarnai/involab/releases)
+
 > **An AI-assisted full-stack engineering showcase.**
 > Not a production-ready product. An engineering journey, documented milestone by milestone.
 
 InvoLab is an AI-assisted full-stack engineering showcase exploring invoice generation, document rendering, software architecture, automated testing, and software delivery practices. It is a local application that generates German A4 invoice PDFs from validated inputs and external configuration. The repository also contains GitHub Actions workflows for CI, releases, and a synthetic-data Render demo.
 
 The project is a practical exploration, not a production-ready commercial product. It has no database, authentication, multi-user access, or invoice history. Local runs bind to loopback (`127.0.0.1`) and expect a single operator. The remote demo is unauthenticated and must use synthetic configuration only; it is not suitable for real business or banking data.
+
+## Live Demo
+
+Try InvoLab: [https://involab.onrender.com](https://involab.onrender.com)
+
+Hosted on Render. The free hosting instance may spin down after inactivity, so the first request can take a little longer.
 
 ## Project objectives
 
