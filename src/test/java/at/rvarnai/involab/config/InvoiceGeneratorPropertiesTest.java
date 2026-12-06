@@ -1,19 +1,28 @@
 package at.rvarnai.involab.config;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.builder.SpringApplicationBuilder;
+import org.springframework.boot.context.properties.bind.BindException;
+import org.springframework.boot.context.properties.bind.Bindable;
+import org.springframework.boot.context.properties.bind.Binder;
+import org.springframework.boot.context.properties.bind.validation.ValidationBindHandler;
+import org.springframework.boot.context.properties.source.MapConfigurationPropertySource;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 import org.springframework.context.ConfigurableApplicationContext;
+import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 
 import at.rvarnai.involab.InvoiceGeneratorApplication;
 
@@ -66,7 +75,7 @@ class InvoiceGeneratorPropertiesTest {
                 .filter(property -> !property.startsWith("involab.payment.iban="))
                 .toArray(String[]::new);
 
-        contextRunner.withPropertyValues(propertiesWithoutIban).run(context -> assertThat(context).hasFailed());
+        assertConfigurationFailsWith(propertiesWithoutIban);
     }
 
     @Test
@@ -112,10 +121,26 @@ class InvoiceGeneratorPropertiesTest {
     }
 
     private void assertConfigurationFailsWith(String overridingProperty) {
-        String[] baseProperties = validProperties();
-        String[] properties = Arrays.copyOf(baseProperties, baseProperties.length + 1);
-        properties[properties.length - 1] = overridingProperty;
-        contextRunner.withPropertyValues(properties).run(context -> assertThat(context).hasFailed());
+        assertConfigurationFailsWith(withOverride(overridingProperty));
+    }
+
+    private void assertConfigurationFailsWith(String[] properties) {
+        Map<String, String> propertyValues = new LinkedHashMap<>();
+        for (String property : properties) {
+            int separator = property.indexOf('=');
+            propertyValues.put(property.substring(0, separator), property.substring(separator + 1));
+        }
+
+        LocalValidatorFactoryBean validator = new LocalValidatorFactoryBean();
+        validator.afterPropertiesSet();
+        try {
+            assertThatThrownBy(() -> new Binder(new MapConfigurationPropertySource(propertyValues))
+                    .bind("involab", Bindable.of(InvoiceGeneratorProperties.class),
+                            new ValidationBindHandler(validator)))
+                    .isInstanceOf(BindException.class);
+        } finally {
+            validator.close();
+        }
     }
 
     private String[] withOverride(String overridingProperty) {

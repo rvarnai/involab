@@ -20,7 +20,7 @@
     <properties>
         <java.version>25</java.version>
         <openhtmltopdf.version>1.0.10</openhtmltopdf.version>
-        <pdfbox.version>3.0.8</pdfbox.version>
+        <pdfbox.version>2.0.37</pdfbox.version>
         <jacoco.plugin.version>0.8.16</jacoco.plugin.version>
         <frontend.plugin.version>2.0.2</frontend.plugin.version>
         <node.version>v26.13.1</node.version>
@@ -52,6 +52,11 @@
         <dependency>
             <groupId>org.apache.pdfbox</groupId>
             <artifactId>pdfbox</artifactId>
+            <version>${pdfbox.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.pdfbox</groupId>
+            <artifactId>xmpbox</artifactId>
             <version>${pdfbox.version}</version>
         </dependency>
         <dependency>
