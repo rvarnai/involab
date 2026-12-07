@@ -13,7 +13,7 @@ The project is a practical exploration, not a production-ready commercial produc
 
 ## Live Demo
 
-Try InvoLab: [https://involab.onrender.com](https://involab.onrender.com)
+Try InvoLab: [https://involab-latest.onrender.com](https://involab-latest.onrender.com)
 
 Hosted on Render. The free hosting instance may spin down after inactivity, so the first request can take a little longer.
 
