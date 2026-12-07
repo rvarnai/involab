@@ -180,13 +180,13 @@ Open <http://127.0.0.1:8080>.
 
 ## Docker and Render demo configuration
 
-The Docker image runs as a non-root user and loads the `local` profile from the externally supplied Render secret file:
+The Docker image runs as a non-root user and loads the `demo` profile from the externally supplied Render secret file:
 
 ```text
-/etc/secrets/application-local.yml
+/etc/secrets/application-demo.yml
 ```
 
-Configure the Render service with that secret file, containing the same `involab` YAML structure shown under [Local configuration](#local-configuration), but synthetic values only. The image sets `SPRING_PROFILES_ACTIVE=local` and `SPRING_CONFIG_ADDITIONAL_LOCATION=file:/etc/secrets/`. Set `SERVER_ADDRESS=0.0.0.0`; Render supplies `PORT`, which the application uses. The container user is added to group `1000` so it can read Render-mounted secret files. `.dockerignore` excludes `application-local.yml` from the build context so the secret is not copied into the image.
+Configure the Render service with that secret file, containing the same `involab` YAML structure shown under [Local configuration](#local-configuration), but synthetic values only. The image sets `SPRING_PROFILES_ACTIVE=demo` and `SPRING_CONFIG_ADDITIONAL_LOCATION=file:/etc/secrets/`. Set `SERVER_ADDRESS=0.0.0.0`; Render supplies `PORT`, which the application uses. The container user is added to group `1000` so it can read Render-mounted secret files. `.dockerignore` excludes `application-local.yml` from the build context so the secret is not copied into the image.
 
 The service must use the versioned image published to `ghcr.io/rvarnai/involab`. Configure registry credentials in Render if the GHCR package is private. The public demo has no authentication: **never provide real issuer, recipient, banking, or contract data to it.**
 

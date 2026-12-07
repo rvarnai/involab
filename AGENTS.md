@@ -22,7 +22,7 @@ There is no Git history to establish a commit message convention. Use concise im
 
 ## Security & Configuration
 
-Keep all personal and business configuration in `~/.config/involab/application-local.yml` for local runs, or in the externally mounted `/etc/secrets/application-local.yml` for the Render demo. Both use Spring Boot's `local` profile and the `involab` prefix. Protect local files with mode 600 and ensure configuration files remain ignored by Git and Docker. Never commit actual configuration values. The public Render demo must use synthetic values only because the application has no authentication. Do not log banking or personal configuration unnecessarily.
+Keep all personal and business configuration in `~/.config/involab/application-local.yml` for local runs, or in the externally mounted `/etc/secrets/application-demo.yml` for the Render demo. Both use Spring Boot's `local` profile and the `involab` prefix. Protect local files with mode 600 and ensure configuration files remain ignored by Git and Docker. Never commit actual configuration values. The public Render demo must use synthetic values only because the application has no authentication. Do not log banking or personal configuration unnecessarily.
 
 ## GitHub Actions and Deployment
 

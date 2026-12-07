@@ -6,3 +6,12 @@ spring:
   jackson:
     deserialization:
       fail-on-unknown-properties: true
+
+  management:
+    endpoints:
+      web:
+        exposure:
+          include: health
+    endpoint:
+      health:
+        show-details: never

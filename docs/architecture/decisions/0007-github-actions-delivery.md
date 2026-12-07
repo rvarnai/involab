@@ -13,7 +13,7 @@ Evidence: [Milestone 7 report](../../milestones/MILESTONE7_REPORT.md)
 
 - Use GitHub Actions to run Maven verification and SonarCloud analysis, prepare releases, publish tagged Docker images to GHCR, create GitHub Releases, and trigger the Render demo deployment.
 - Keep SonarCloud and deployment credentials in GitHub Actions secrets; do not store secret values in the repository.
-- Load Render configuration from an external secret file at `/etc/secrets/application-local.yml`.
+- Load Render configuration from an external secret file at `/etc/secrets/application-demo.yml`.
 - Use synthetic configuration only in the public unauthenticated Render demo. Keep local server binding at loopback by default and configure the remote bind address and port through environment variables.
 
 ## Consequences

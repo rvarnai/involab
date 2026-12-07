@@ -73,7 +73,7 @@ The original supplied invoice PDF was deleted. [Invoice template analysis](INVOI
 
 ## Configuration and data handling
 
-The `local` profile reads configuration from outside the repository. Local runs use `~/.config/involab/application-local.yml`; the Render container reads `/etc/secrets/application-local.yml`. Startup validation requires issuer, recipient, payment, contract, and default groups. The recipient short name is an explicit setting restricted to Unicode letters and digits; it is not derived from the legal name. Protect local files with mode `600`; use synthetic values in the public Render demo.
+The `local` profile reads configuration from outside the repository. Local runs use `~/.config/involab/application-local.yml`; the Render container reads `/etc/secrets/application-demo.yml`. Startup validation requires issuer, recipient, payment, contract, and default groups. The recipient short name is an explicit setting restricted to Unicode letters and digits; it is not derived from the legal name. Protect local files with mode `600`; use synthetic values in the public Render demo.
 
 Automated tests and tracked examples use synthetic values. The defaults and preview APIs intentionally omit sensitive configuration. The application does not persist invoices, calculations, or configuration to a database. See [the README](../README.md#local-configuration) for local setup and [Docker and Render demo configuration](../README.md#docker-and-render-demo-configuration) for remote runtime settings.
 
